@@ -4,7 +4,7 @@ import { niveis } from '../dtos/reunioes/listar-reunioes-query.dto';
 import { DashboardParamsDto } from '../dtos/dashboard/dashboard-params.dto';
 
 export function criarExcecaoValidacao(erros: ValidationError[]): BadRequestException {
-  const formato = erros.find((erro) => ['id', 'status'].includes(erro.property));
+  const formato = erros.find((erro) => ['id', 'status', 'nivelOrigem', 'nivelDestino'].includes(erro.property));
   if (formato?.constraints?.matches) {
     return new BadRequestException({ erro: formato.constraints.matches });
   }

@@ -2,7 +2,7 @@
   "info": {
     "name": "CR Digital | PGR",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Use o Postman Desktop com os serviços locais ativos e a base original. Execute uma pasta ou a coleção inteira. Os erros 400 e 404 indicados nos nomes são esperados. As rotas ainda não implementadas no NestJS estão na pasta de referência do legado."
+    "description": "Use o Postman Desktop com os serviços locais ativos e a base original. Execute uma pasta ou a coleção inteira. Os erros 400 e 404 indicados nos nomes são esperados."
   },
   "variable": [
     {
@@ -1628,6 +1628,265 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Escalonamentos",
+          "item": [
+            {
+              "name": "Todos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origem N1 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelOrigem=N1",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Destino N5 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelDestino=N5",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelDestino",
+                      "value": "N5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "N4 para N5 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelOrigem=n4&nivelDestino=N5",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "n4"
+                    },
+                    {
+                      "key": "nivelDestino",
+                      "value": "N5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Sem resultados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelOrigem=N5&nivelDestino=N1",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N5"
+                    },
+                    {
+                      "key": "nivelDestino",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origem inválida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelOrigem=N0",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N0"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivelOrigem inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Destino inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/escalonamentos?nivelDestino=N6",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelDestino",
+                      "value": "N6"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivelDestino inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -3231,12 +3490,7 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "03 · Referência exclusiva do legado",
-      "item": [
+        },
         {
           "name": "Escalonamentos",
           "item": [

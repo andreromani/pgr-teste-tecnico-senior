@@ -1,3 +1,7 @@
+import { EscalonamentoRepository } from './application/repositories/escalonamento.repository';
+import { ListarEscalonamentosUseCase } from './application/use-cases/escalonamentos/listar-escalonamentos.use-case';
+import { TypeOrmEscalonamentoRepository } from './infrastructure/database/repositories/typeorm-escalonamento.repository';
+import { EscalonamentosController } from './infrastructure/http/controllers/escalonamentos.controller';
 import { Module } from '@nestjs/common';
 import { PiapRepository } from './application/repositories/piap.repository';
 import { ListarPiapsUseCase } from './application/use-cases/piaps/listar-piaps.use-case';
@@ -28,8 +32,15 @@ import { TypeOrmResumoReuniaoRepository } from './infrastructure/database/reposi
       useFactory: configurarBanco,
     }),
   ],
-  controllers: [HealthController, ReunioesController, DashboardController, PiapsController],
+  controllers: [HealthController, ReunioesController, DashboardController, PiapsController, EscalonamentosController],
   providers: [
+    { provide: EscalonamentoRepository, useClass: TypeOrmEscalonamentoRepository },
+    {
+      provide: ListarEscalonamentosUseCase,
+      inject: [EscalonamentoRepository],
+      useFactory: (repositorio: EscalonamentoRepository): ListarEscalonamentosUseCase =>
+        new ListarEscalonamentosUseCase(repositorio),
+    },
     { provide: PiapRepository, useClass: TypeOrmPiapRepository },
     {
       provide: ListarPiapsUseCase,
