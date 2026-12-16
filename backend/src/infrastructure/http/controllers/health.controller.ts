@@ -18,9 +18,21 @@ export class HealthController {
       .catch(() => false);
 
     if (!disponivel) {
-      throw new InternalServerErrorException(new HealthErroResponseDto());
+      const erro: HealthErroResponseDto = {
+        status: 'erro',
+        servico: 'cr-digital-legado',
+        banco: 'offline',
+        detalhe: 'Falha ao verificar banco',
+      };
+      throw new InternalServerErrorException(erro);
     }
 
-    return new HealthResponseDto(this.metricas.ultimaRequisicaoEm, this.metricas.consultasAcumuladas);
+    return {
+      status: 'ok',
+      servico: 'cr-digital-legado',
+      banco: 'postgres',
+      ultimaRequisicaoEm: this.metricas.ultimaRequisicaoEm,
+      consultasAcumuladas: this.metricas.consultasAcumuladas,
+    };
   }
 }

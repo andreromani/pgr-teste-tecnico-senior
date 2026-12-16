@@ -8,6 +8,9 @@ import { ListarReunioesUseCase } from './application/use-cases/reunioes/listar-r
 import { ReuniaoRepository } from './application/repositories/reuniao.repository';
 import { TypeOrmReuniaoRepository } from './infrastructure/database/repositories/typeorm-reuniao.repository';
 import { ReunioesController } from './infrastructure/http/controllers/reunioes.controller';
+import { ResumoReuniaoRepository } from './application/repositories/resumo-reuniao.repository';
+import { ObterResumoReuniaoUseCase } from './application/use-cases/reunioes/obter-resumo-reuniao.use-case';
+import { TypeOrmResumoReuniaoRepository } from './infrastructure/database/repositories/typeorm-resumo-reuniao.repository';
 
 @Module({
   imports: [
@@ -20,6 +23,13 @@ import { ReunioesController } from './infrastructure/http/controllers/reunioes.c
   controllers: [HealthController, ReunioesController],
   providers: [
     MetricasSql,
+    { provide: ResumoReuniaoRepository, useClass: TypeOrmResumoReuniaoRepository },
+    {
+      provide: ObterResumoReuniaoUseCase,
+      inject: [ResumoReuniaoRepository],
+      useFactory: (repositorio: ResumoReuniaoRepository): ObterResumoReuniaoUseCase =>
+        new ObterResumoReuniaoUseCase(repositorio),
+    },
     { provide: ReuniaoRepository, useClass: TypeOrmReuniaoRepository },
     {
       provide: ListarReunioesUseCase,

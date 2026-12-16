@@ -10,7 +10,15 @@
     "lint": "eslint src test --max-warnings=0",
     "start": "node dist/main.js",
     "start:dev": "node --watch -r ts-node/register src/main.ts",
-    "test": "jest --runInBand"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "npm run test:unit",
+    "test:unit": "jest --runInBand test/unit",
+    "test:integration": "jest --runInBand test/integration",
+    "test:e2e": "jest --runInBand test/e2e",
+    "test:contract": "jest --runInBand test/contract",
+    "test:unit:cov": "npm run test:unit -- --coverage --coverageDirectory=coverage/unit",
+    "test:cov": "jest --runInBand --coverage --coverageDirectory=coverage/combined test/unit test/integration test/e2e",
+    "test:all": "jest --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.7",
@@ -26,10 +34,13 @@
     "typeorm": "^0.3.31"
   },
   "devDependencies": {
+    "@nestjs/testing": "^11.2.14",
     "@types/jest": "^30",
     "@types/node": "^24",
+    "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "jest": "^30",
+    "supertest": "^7.3.2",
     "ts-jest": "^29",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
@@ -38,8 +49,10 @@
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "node",
-    "roots": [
-      "<rootDir>/test"
-    ]
+    "roots": ["<rootDir>/src", "<rootDir>/test"],
+    "testMatch": ["<rootDir>/test/**/*.spec.ts"],
+    "collectCoverageFrom": ["src/**/*.ts"],
+    "coverageReporters": ["text", "html", "json-summary"],
+    "testTimeout": 30000
   }
 }

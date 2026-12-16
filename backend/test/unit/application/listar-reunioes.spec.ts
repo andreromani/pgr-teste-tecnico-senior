@@ -1,14 +1,22 @@
 import { ListarReunioesUseCase } from '../../../src/application/use-cases/reunioes/listar-reunioes.use-case';
+import { faixaDoTurno } from '../../../src/domain/turno';
 
-describe('Listagem de reuniões', () => {
-  it.each([
-    ['A', [6, 14]], [' manha ', [6, 14]],
-    ['B', [14, 22]], ['tarde', [14, 22]],
-    ['C', [22, 6]], ['noite', [22, 6]],
-    ['desconhecido', undefined], [undefined, undefined],
-  ] as const)('aplica os filtros e limita a página para turno %s', async (turno, faixa) => {
+jest.mock('../../../src/domain/turno');
+
+describe('ListarReunioesUseCase', () => {
+  it('repassa os filtros com a faixa calculada e limita a página a 12', async () => {
+    jest.mocked(faixaDoTurno).mockReturnValueOnce([14, 22]);
     const listar = jest.fn().mockResolvedValue([]);
-    await new ListarReunioesUseCase({ listar }).executar({ plantaId: '2', nivel: 'N4', turno });
-    expect(listar).toHaveBeenCalledWith({ plantaId: '2', nivel: 'N4', faixa }, 12);
+    const resultado = await new ListarReunioesUseCase({ listar })
+      .executar({ plantaId: '2', nivel: 'N4', turno: 'B' });
+    expect(faixaDoTurno).toHaveBeenCalledWith('B');
+    expect(listar).toHaveBeenCalledWith({ plantaId: '2', nivel: 'N4', faixa: [14, 22] }, 12);
+    expect(resultado).toEqual([]);
+  });
+
+  it('propaga falha do repositório sem devolver uma lista vazia', async () => {
+    const erro = new Error('consulta indisponível');
+    const listar = jest.fn().mockRejectedValue(erro);
+    await expect(new ListarReunioesUseCase({ listar }).executar({})).rejects.toBe(erro);
   });
 });

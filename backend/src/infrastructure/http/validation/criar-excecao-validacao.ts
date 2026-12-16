@@ -3,6 +3,10 @@ import type { ValidationError } from 'class-validator';
 import { niveis } from '../dtos/reunioes/listar-reunioes-query.dto';
 
 export function criarExcecaoValidacao(erros: ValidationError[]): BadRequestException {
+  const id = erros.find((erro) => erro.property === 'id');
+  if (id?.constraints?.matches) {
+    return new BadRequestException({ erro: id.constraints.matches });
+  }
   const planta = erros.find((erro) => erro.property === 'plantaId');
   if (planta) {
     return new BadRequestException({ erro: 'plantaId inválido', valor_recebido: planta.value });

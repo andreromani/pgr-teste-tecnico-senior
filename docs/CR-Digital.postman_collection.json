@@ -881,6 +881,207 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Resumo de reunião",
+          "item": [
+            {
+              "name": "Reunião 1 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/1/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "1",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 2 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/2/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "2",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 4 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/4/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "4",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 10 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/10/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "10",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião abc · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/abc/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "abc",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"ID de reunião inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 999999 · 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes/999999/resumo",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "999999",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Reunião não encontrada\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1748,12 +1949,7 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "03 · Referência exclusiva do legado",
-      "item": [
+        },
         {
           "name": "Resumo de reunião",
           "item": [
@@ -1950,7 +2146,12 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "03 · Referência exclusiva do legado",
+      "item": [
         {
           "name": "Dashboard",
           "item": [
