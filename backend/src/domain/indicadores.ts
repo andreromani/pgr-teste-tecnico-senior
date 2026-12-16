@@ -1,6 +1,6 @@
 export type Semaforo = 'VERDE' | 'AMARELO' | 'VERMELHO';
 
-export function converterOverride(texto: string | null): number | null {
+export function converterNumeroLegado(texto: string | null): number | null {
   const valor = texto?.trim();
   if (!valor) return null;
 

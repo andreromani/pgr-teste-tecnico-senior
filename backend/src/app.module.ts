@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { DashboardRepository } from './application/repositories/dashboard.repository';
+import { ObterDashboardUseCase } from './application/use-cases/dashboard/obter-dashboard.use-case';
+import { TypeOrmDashboardRepository } from './infrastructure/database/repositories/typeorm-dashboard.repository';
+import { DashboardController } from './infrastructure/http/controllers/dashboard.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { configurarBanco } from './infrastructure/database/banco';
@@ -20,9 +24,16 @@ import { TypeOrmResumoReuniaoRepository } from './infrastructure/database/reposi
       useFactory: configurarBanco,
     }),
   ],
-  controllers: [HealthController, ReunioesController],
+  controllers: [HealthController, ReunioesController, DashboardController],
   providers: [
     MetricasSql,
+    { provide: DashboardRepository, useClass: TypeOrmDashboardRepository },
+    {
+      provide: ObterDashboardUseCase,
+      inject: [DashboardRepository],
+      useFactory: (repositorio: DashboardRepository): ObterDashboardUseCase =>
+        new ObterDashboardUseCase(repositorio),
+    },
     { provide: ResumoReuniaoRepository, useClass: TypeOrmResumoReuniaoRepository },
     {
       provide: ObterResumoReuniaoUseCase,

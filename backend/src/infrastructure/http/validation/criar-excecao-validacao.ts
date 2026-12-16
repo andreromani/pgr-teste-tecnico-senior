@@ -1,6 +1,7 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
 import { niveis } from '../dtos/reunioes/listar-reunioes-query.dto';
+import { DashboardParamsDto } from '../dtos/dashboard/dashboard-params.dto';
 
 export function criarExcecaoValidacao(erros: ValidationError[]): BadRequestException {
   const id = erros.find((erro) => erro.property === 'id');
@@ -8,6 +9,9 @@ export function criarExcecaoValidacao(erros: ValidationError[]): BadRequestExcep
     return new BadRequestException({ erro: id.constraints.matches });
   }
   const planta = erros.find((erro) => erro.property === 'plantaId');
+  if (planta?.target instanceof DashboardParamsDto) {
+    return new BadRequestException({ erro: planta.constraints?.matches });
+  }
   if (planta) {
     return new BadRequestException({ erro: 'plantaId inválido', valor_recebido: planta.value });
   }

@@ -1082,6 +1082,333 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Planta 2 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Um snapshot · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=1",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Cinco snapshots · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=5",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ID inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/abc",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "abc"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"ID de planta inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inexistente · 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/999999",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "999999"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Planta não encontrada\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=0 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=0",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=31 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=31",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "31"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=abc (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=abc",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=30 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/2?dias=30",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "30"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(30));",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2146,12 +2473,7 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "03 · Referência exclusiva do legado",
-      "item": [
+        },
         {
           "name": "Dashboard",
           "item": [
@@ -2321,9 +2643,162 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "Dashboard com dias=0 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=0",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=31 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=31",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "31"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=abc (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=abc",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(10));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dashboard com dias=30 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=30",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "30"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(30));"
+                    ]
+                  }
+                }
+              ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "03 · Referência exclusiva do legado",
+      "item": [
         {
           "name": "PIAPS",
           "item": [

@@ -1,9 +1,9 @@
-import { classificarIndicador, converterOverride } from '../../../domain/indicadores';
+import { classificarIndicador, converterNumeroLegado } from '../../../domain/indicadores';
 import type { IndicadorResumo, MedicaoRegistrada, ResumoReuniao } from '../../dtos/reunioes/resumo-reuniao.dto';
 import type { ResumoReuniaoRepository } from '../../repositories/resumo-reuniao.repository';
 
 function apurar(m: MedicaoRegistrada): IndicadorResumo {
-  const override = converterOverride(m.override_valor);
+  const override = converterNumeroLegado(m.override_valor);
   const efetivo = override ?? m.real;
   return {
     id: m.id,

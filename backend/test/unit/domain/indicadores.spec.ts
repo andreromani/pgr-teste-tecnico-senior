@@ -1,11 +1,11 @@
-import { classificarIndicador, converterOverride } from '../../../src/domain/indicadores';
+import { classificarIndicador, converterNumeroLegado } from '../../../src/domain/indicadores';
 
 describe('Indicadores industriais', () => {
   it.each([
     [null, null], ['', null], ['   ', null], ['inválido', null], ['1e999', null],
     ['0', 0], [' 4.49 ', 4.49], ['1,200.5', 1200.5], ['2,5', 25],
   ] as const)('interpreta override %s como no legado', (texto, esperado) => {
-    expect(converterOverride(texto)).toBe(esperado);
+    expect(converterNumeroLegado(texto)).toBe(esperado);
   });
 
   it.each([[4, 'VERDE'], [4.01, 'AMARELO'], [8, 'AMARELO'], [8.01, 'VERMELHO']] as const)(
