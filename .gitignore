@@ -1,0 +1,13 @@
+legado/bin/
+legado/obj/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
