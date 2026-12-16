@@ -1,0 +1,2607 @@
+{
+  "info": {
+    "name": "CR Digital | PGR",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use o Postman Desktop com os serviços locais ativos e a base original. Execute uma pasta ou a coleção inteira. Os erros 400 e 404 indicados nos nomes são esperados. As rotas ainda não implementadas no NestJS estão na pasta de referência do legado."
+  },
+  "variable": [
+    {
+      "key": "nest",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "legado",
+      "value": "http://localhost:3300",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · NestJS",
+      "item": [
+        {
+          "name": "Disponibilidade · 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{nest}}/health",
+              "host": [
+                "{{nest}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const dados = pm.response.json();",
+                  "pm.test('Serviço e PostgreSQL disponíveis', () => {",
+                  "  pm.expect(dados).to.include({status:'ok', servico:'cr-digital-legado', banco:'postgres'});",
+                  "  pm.expect(Date.parse(dados.ultimaRequisicaoEm)).to.be.a('number').and.not.NaN;",
+                  "  pm.expect(dados.consultasAcumuladas).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reuniões",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Campos, ordem e filtros de reuniões', () => {",
+                  "    const campos = 'id planta_id planta_nome nivel data_reuniao dia_semana inicio fim status campo_timer_segundos resumo_texto total_participantes total_presentes total_piaps total_planos_abertos'.split(' ');",
+                  "    const filtro = chave => decodeURIComponent(pm.request.url.query.get(chave) || '').trim().toUpperCase();",
+                  "    const planta = filtro('plantaId'), nivel = filtro('nivel'), turno = filtro('turno');",
+                  "    let anterior = 0;",
+                  "    for (const r of pm.response.json().itens) {",
+                  "      pm.expect(Object.keys(r)).to.eql(campos);",
+                  "      pm.expect(r.id).to.be.above(anterior);",
+                  "      anterior = r.id;",
+                  "      pm.expect(r.total_presentes).to.be.at.most(r.total_participantes);",
+                  "      if (planta) pm.expect(r.planta_id).to.equal(Number(planta));",
+                  "      if (nivel) pm.expect(r.nivel).to.equal(nivel);",
+                  "      const hora = Number(r.inicio.slice(11,13));",
+                  "      if (['A','MANHA'].includes(turno)) pm.expect(hora).to.be.within(6,13);",
+                  "      if (['B','TARDE'].includes(turno)) pm.expect(hora).to.be.within(14,21);",
+                  "      if (['C','NOITE'].includes(turno)) pm.expect(hora < 6 || hora >= 22).to.be.true;",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "name": "Todas as reuniões · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  pm.expect(dados.total).to.equal(12);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta e nível em minúsculas · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=2&nivel=n4",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "n4"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno A · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=A",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "A"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno da tarde · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=tarde",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "tarde"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno noturno · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=NOITE",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "NOITE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno desconhecido ignorado · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=X",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "X"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inexistente · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=999999",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "999999"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  pm.expect(dados.total).to.equal(0);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inválida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=abc",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\"abc\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Nível inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?nivel=N6",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N6"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivel inválido\",\"valores_aceitos\":[\"N1\",\"N2\",\"N3\",\"N4\",\"N5\"]}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta repetida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=1&plantaId=2",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\"1,2\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Nível repetido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?nivel=N1&nivel=N1",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N1"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivel inválido\",\"valores_aceitos\":[\"N1\",\"N2\",\"N3\",\"N4\",\"N5\"]}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prioridade do erro de planta · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=%20abc%20&nivel=xx",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "%20abc%20"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "xx"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\" abc \"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Vazios e parâmetro desconhecido · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=&nivel=%20&extra=1",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": ""
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "%20"
+                    },
+                    {
+                      "key": "extra",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Espaços e filtros combinados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=%202%20&nivel=%20n4%20&turno=b",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "%202%20"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "%20n4%20"
+                    },
+                    {
+                      "key": "turno",
+                      "value": "b"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Somente planta · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?plantaId=2",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Somente nível · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?nivel=N4",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N4"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno B · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=B",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "B"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno C · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=C",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "C"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno da manhã · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/reunioes?turno=MANHA",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "MANHA"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.equal(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Legado .NET",
+      "item": [
+        {
+          "name": "Disponibilidade · 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{legado}}/health",
+              "host": [
+                "{{legado}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const dados = pm.response.json();",
+                  "pm.test('Serviço e PostgreSQL disponíveis', () => {",
+                  "  pm.expect(dados).to.include({status:'ok', servico:'cr-digital-legado', banco:'postgres'});",
+                  "  pm.expect(Date.parse(dados.ultimaRequisicaoEm)).to.be.a('number').and.not.NaN;",
+                  "  pm.expect(dados.consultasAcumuladas).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reuniões",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Campos, ordem e filtros de reuniões', () => {",
+                  "    const campos = 'id planta_id planta_nome nivel data_reuniao dia_semana inicio fim status campo_timer_segundos resumo_texto total_participantes total_presentes total_piaps total_planos_abertos'.split(' ');",
+                  "    const filtro = chave => decodeURIComponent(pm.request.url.query.get(chave) || '').trim().toUpperCase();",
+                  "    const planta = filtro('plantaId'), nivel = filtro('nivel'), turno = filtro('turno');",
+                  "    let anterior = 0;",
+                  "    for (const r of pm.response.json().itens) {",
+                  "      pm.expect(Object.keys(r)).to.eql(campos);",
+                  "      pm.expect(r.id).to.be.above(anterior);",
+                  "      anterior = r.id;",
+                  "      pm.expect(r.total_presentes).to.be.at.most(r.total_participantes);",
+                  "      if (planta) pm.expect(r.planta_id).to.equal(Number(planta));",
+                  "      if (nivel) pm.expect(r.nivel).to.equal(nivel);",
+                  "      const hora = Number(r.inicio.slice(11,13));",
+                  "      if (['A','MANHA'].includes(turno)) pm.expect(hora).to.be.within(6,13);",
+                  "      if (['B','TARDE'].includes(turno)) pm.expect(hora).to.be.within(14,21);",
+                  "      if (['C','NOITE'].includes(turno)) pm.expect(hora < 6 || hora >= 22).to.be.true;",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "name": "Todas as reuniões · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  pm.expect(dados.total).to.equal(12);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta e nível em minúsculas · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=2&nivel=n4",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "n4"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno A · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=A",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "A"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno da tarde · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=tarde",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "tarde"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno noturno · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=NOITE",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "NOITE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno desconhecido ignorado · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=X",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "X"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inexistente · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=999999",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "999999"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  pm.expect(dados.total).to.equal(0);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inválida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=abc",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "abc"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\"abc\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Nível inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?nivel=N6",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N6"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivel inválido\",\"valores_aceitos\":[\"N1\",\"N2\",\"N3\",\"N4\",\"N5\"]}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta repetida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=1&plantaId=2",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\"1,2\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Nível repetido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?nivel=N1&nivel=N1",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N1"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivel inválido\",\"valores_aceitos\":[\"N1\",\"N2\",\"N3\",\"N4\",\"N5\"]}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prioridade do erro de planta · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=%20abc%20&nivel=xx",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "%20abc%20"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "xx"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"plantaId inválido\",\"valor_recebido\":\" abc \"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Vazios e parâmetro desconhecido · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=&nivel=%20&extra=1",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": ""
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "%20"
+                    },
+                    {
+                      "key": "extra",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Espaços e filtros combinados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=%202%20&nivel=%20n4%20&turno=b",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "%202%20"
+                    },
+                    {
+                      "key": "nivel",
+                      "value": "%20n4%20"
+                    },
+                    {
+                      "key": "turno",
+                      "value": "b"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Somente planta · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?plantaId=2",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "plantaId",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Somente nível · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?nivel=N4",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivel",
+                      "value": "N4"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno B · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=B",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "B"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno C · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=C",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "C"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Turno da manhã · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes?turno=MANHA",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes"
+                  ],
+                  "query": [
+                    {
+                      "key": "turno",
+                      "value": "MANHA"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Listagem e contadores', () => {",
+                      "  pm.expect(dados.total).to.equal(dados.itens.length);",
+                      "  pm.expect(dados.total).to.be.at.most(12);",
+                      "  pm.expect(dados.tempo_ms).to.be.at.least(0);",
+                      "  pm.expect(dados.consultas_sql).to.be.at.least(1);",
+                      "  ",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Referência exclusiva do legado",
+      "item": [
+        {
+          "name": "Resumo de reunião",
+          "item": [
+            {
+              "name": "Reunião 1 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/1/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "1",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 2 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/2/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "2",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 4 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/4/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "4",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 10 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/10/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "10",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião abc · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/abc/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "abc",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"ID de reunião inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Reunião 999999 · 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/reunioes/999999/resumo",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reunioes",
+                    "999999",
+                    "resumo"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Reunião não encontrada\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Planta 2 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Um snapshot · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=1",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Cinco snapshots · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/2?dias=5",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.snapshots.length).to.equal(Number(pm.request.url.query.get('dias') || 10)); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ID inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/abc",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "abc"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"ID de planta inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Planta inexistente · 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/dashboard/999999",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "999999"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Planta não encontrada\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PIAPS",
+          "item": [
+            {
+              "name": "Todos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abertos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps?status=ABERTO",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "ABERTO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prioritários · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps?top3=true",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "top3",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abertos prioritários · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps?status=aberto&top3=sim",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "aberto"
+                    },
+                    {
+                      "key": "top3",
+                      "value": "sim"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Sem resultados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps?status=INEXISTENTE",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "INEXISTENTE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Status inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/piaps?status=em%20analise",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "em%20analise"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Filtro de status inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Escalonamentos",
+          "item": [
+            {
+              "name": "Todos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origem N1 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelOrigem=N1",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Destino N5 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelDestino=N5",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelDestino",
+                      "value": "N5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "N4 para N5 · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelOrigem=n4&nivelDestino=N5",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "n4"
+                    },
+                    {
+                      "key": "nivelDestino",
+                      "value": "N5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Sem resultados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelOrigem=N5&nivelDestino=N1",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N5"
+                    },
+                    {
+                      "key": "nivelDestino",
+                      "value": "N1"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origem inválida · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelOrigem=N0",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelOrigem",
+                      "value": "N0"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivelOrigem inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Destino inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{legado}}/api/escalonamentos?nivelDestino=N6",
+                  "host": [
+                    "{{legado}}"
+                  ],
+                  "path": [
+                    "api",
+                    "escalonamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nivelDestino",
+                      "value": "N6"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"nivelDestino inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

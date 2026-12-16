@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { HealthController } from '../../../src/infrastructure/http/health.controller';
+import { HealthController } from '../../../src/infrastructure/http/controllers/health.controller';
 import { MetricasSql } from '../../../src/infrastructure/database/metricas-sql';
 
 function preparar() {
