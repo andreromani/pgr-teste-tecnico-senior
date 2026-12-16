@@ -1409,6 +1409,225 @@
               ]
             }
           ]
+        },
+        {
+          "name": "PIAPS",
+          "item": [
+            {
+              "name": "Todos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abertos · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps?status=ABERTO",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "ABERTO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Prioritários · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps?top3=true",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "top3",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abertos prioritários · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps?status=aberto&top3=sim",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "aberto"
+                    },
+                    {
+                      "key": "top3",
+                      "value": "sim"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Sem resultados · 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps?status=INEXISTENTE",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "INEXISTENTE"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Estrutura esperada', () => { pm.expect(dados.total).to.equal(dados.itens.length); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Status inválido · 400",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/piaps?status=em%20analise",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "piaps"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "em%20analise"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Mensagem de erro', () => pm.expect(dados).to.eql({\"erro\":\"Filtro de status inválido\"}));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2793,12 +3012,7 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "03 · Referência exclusiva do legado",
-      "item": [
+        },
         {
           "name": "PIAPS",
           "item": [
@@ -3017,7 +3231,12 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "03 · Referência exclusiva do legado",
+      "item": [
         {
           "name": "Escalonamentos",
           "item": [

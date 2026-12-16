@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { PiapRepository } from './application/repositories/piap.repository';
+import { ListarPiapsUseCase } from './application/use-cases/piaps/listar-piaps.use-case';
+import { TypeOrmPiapRepository } from './infrastructure/database/repositories/typeorm-piap.repository';
+import { PiapsController } from './infrastructure/http/controllers/piaps.controller';
 import { DashboardRepository } from './application/repositories/dashboard.repository';
 import { ObterDashboardUseCase } from './application/use-cases/dashboard/obter-dashboard.use-case';
 import { TypeOrmDashboardRepository } from './infrastructure/database/repositories/typeorm-dashboard.repository';
@@ -24,8 +28,15 @@ import { TypeOrmResumoReuniaoRepository } from './infrastructure/database/reposi
       useFactory: configurarBanco,
     }),
   ],
-  controllers: [HealthController, ReunioesController, DashboardController],
+  controllers: [HealthController, ReunioesController, DashboardController, PiapsController],
   providers: [
+    { provide: PiapRepository, useClass: TypeOrmPiapRepository },
+    {
+      provide: ListarPiapsUseCase,
+      inject: [PiapRepository],
+      useFactory: (repositorio: PiapRepository): ListarPiapsUseCase =>
+        new ListarPiapsUseCase(repositorio),
+    },
     MetricasSql,
     { provide: DashboardRepository, useClass: TypeOrmDashboardRepository },
     {
