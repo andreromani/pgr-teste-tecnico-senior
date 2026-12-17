@@ -43,12 +43,19 @@ export class TypeOrmDashboardRepository extends DashboardRepository {
   }
 
   listarMedicoes(plantaId: number, periodos: string[]): Promise<MedicaoDashboard[]> {
-    // Limita cada período antes dos joins. O menor ID desempata metas duplicadas.
+    // Reserva a primeira medição de cada indicador da planta no período.
     const medicoes = this.banco.createQueryBuilder(IndicadorValorOrm, 'v')
       .select('v.id', 'id')
-      .addSelect('ROW_NUMBER() OVER (PARTITION BY v.periodo ORDER BY v.id)', 'posicao')
+      .addSelect('v.periodo', 'periodo')
+      .addSelect('ROW_NUMBER() OVER (PARTITION BY v.periodo, v.indicadorId ORDER BY v.id)', 'ordem_indicador')
       .where('v.plantaId = :plantaId', { plantaId })
       .andWhere('v.periodo IN (:...periodos)', { periodos });
+
+    // As vagas restantes ficam com os menores IDs. A saída volta à ordem de ID.
+    const numeradas = this.banco.createQueryBuilder()
+      .from('medicoes', 'd')
+      .select('d.id', 'id')
+      .addSelect('ROW_NUMBER() OVER (PARTITION BY d.periodo ORDER BY (d.ordem_indicador = 1) DESC, d.id)', 'posicao');
 
     const metas = this.banco.createQueryBuilder(MetaIndicadorOrm, 'm')
       .distinctOn(['m.periodo', 'm.indicadorId'])
@@ -63,7 +70,8 @@ export class TypeOrmDashboardRepository extends DashboardRepository {
       .addOrderBy('m.id');
 
     return this.banco.createQueryBuilder(IndicadorValorOrm, 'v')
-      .addCommonTableExpression(medicoes, 'numeradas')
+      .addCommonTableExpression(medicoes, 'medicoes')
+      .addCommonTableExpression(numeradas, 'numeradas')
       .addCommonTableExpression(metas, 'metas')
       .innerJoin('numeradas', 'n', 'n.id = v.id AND n.posicao <= 8')
       .leftJoin(IndicadorOrm, 'i', 'i.id = v.indicadorId')

@@ -35,6 +35,16 @@ A consulta associa a planta da reunião, o indicador e a data da medição. Quan
 
 O resumo mantém sete consultas para reuniões existentes. Além das métricas, o teste de contrato exclui apenas o novo campo da comparação com o legado, após validar seu tipo. Testes unitários, de integração e HTTP verificam a escolha do valor.
 
+### Seleção de KPIs no dashboard
+
+A [seção 3.3 dos casos de uso](docs/use-cases.md#33-painel-de-controle-integrado-por-planta) prevê o detalhamento de Delay, Speed Loss, Waste e OEE. O [legado](legado/MotorIndicadoresLegado.cs) usava `LIMIT 8` sem ordenação. Um indicador com várias medições podia ocupar as vagas de outro.
+
+Para cada planta e data, a consulta usa `ROW_NUMBER()` para identificar a medição de menor ID de cada indicador. Uma segunda numeração prioriza essas medições e preenche as vagas restantes com os menores IDs disponíveis, até o limite de oito. A lista final segue a ordem crescente de ID. Se as oito primeiras medições já contemplam todos os indicadores disponíveis, a seleção por ID permanece igual.
+
+A seleção ocorre no PostgreSQL, mantendo as três consultas do dashboard para plantas com snapshots. A estrutura JSON permanece igual, mas os IDs das medições selecionadas podem mudar. O sistema preserva os quatro valores consolidados do snapshot. Quando falta uma medição individual, o indicador fica fora de `kpis`. Nenhum valor é inferido do consolidado ou buscado em outra planta ou data.
+
+Na base fornecida, consulte [a planta 7 com 30 registros](http://localhost:3000/api/dashboard/7?dias=30) e localize 25/12/2026. A primeira medição de Delay (ID 19697) aparece somente na nona posição por ID. Ela entra no lugar de uma repetição de OEE (ID 18552). Speed Loss fica ausente porque não há medição correspondente nessa planta e data.
+
 ### Semáforos e histórico
 
 O resumo e o dashboard classificam a faixa de alerta do OEE de forma diferente. O resumo pode retornar verde onde o dashboard retorna amarelo. A classificação recebe o contexto da rota para reproduzir essa diferença até que a regra seja revista com a área de negócio. No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data se repete.

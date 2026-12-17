@@ -78,7 +78,11 @@ export class SnapshotResponseDto {
   @ApiProperty()
   readonly tendencia!: string;
 
-  @ApiProperty({ type: [KpiResponseDto], maxItems: 8 })
+  @ApiProperty({
+    type: [KpiResponseDto],
+    maxItems: 8,
+    description: 'Até oito medições da planta e data do snapshot, em ordem de ID. A primeira de cada indicador disponível tem prioridade. Indicadores sem medição ficam fora da lista.',
+  })
   readonly kpis!: KpiResponseDto[];
 }
 

@@ -8,11 +8,13 @@ As duas aplicações consultaram a mesma base local, com os 15 índices originai
 | --- | ---: | ---: | ---: | ---: |
 | `/api/reunioes` | 61 | 1 | 1.758 | 23 |
 | `/api/reunioes/1/resumo` | 28 | 7 | 848 | 146 |
-| `/api/dashboard/2` | 96 | 3 | 2.850 | 33 |
+| `/api/dashboard/2` | 96 | 3 | 2.704 | 35 |
 | `/api/piaps` | 45 | 3 | 1.481 | 15 |
 | `/api/escalonamentos` | 20 | 1 | 662 | 4 |
 
-Os corpos JSON coincidiram após excluir as métricas e, apenas no resumo, o campo adicional `indicadores[].meta` exigido pela seção 3.6 dos casos de uso. O legado consultava a meta sem incluí-la na resposta. Na reunião 1, as quatro medições de Delay retornaram meta 8, sem duplicação.
+Nos cenários da tabela, os corpos JSON coincidiram após excluir as métricas e, apenas no resumo, o campo adicional `indicadores[].meta` exigido pela seção 3.6 dos casos de uso. O legado consultava a meta sem incluí-la na resposta. Na reunião 1, as quatro medições de Delay retornaram meta 8, sem duplicação.
+
+Na planta 2, a prioridade por indicador preserva a seleção de medições do cenário medido. Para conferir a [regra do dashboard](../DECISOES.md#seleção-de-kpis-no-dashboard), comparei os 30 snapshots mais recentes das 12 plantas com as medições disponíveis em cada data. Dos 360 snapshots, apenas seis mudaram em relação à seleção anterior dos oito menores IDs. Todos pertencem à planta 7 em 25/12/2026. A medição de Delay passou a integrar o detalhamento sem acrescentar consultas SQL.
 
 Repeti a medição do resumo após acrescentar a meta. A mediana do NestJS passou de 30 para 146 ms entre as amostras. A junção com as metas e o desempate por ID acrescentam trabalho à consulta sem aumentar o número de chamadas ao banco. Como as execuções ocorreram em momentos diferentes, não é possível atribuir toda a variação à mudança.
 
@@ -34,7 +36,7 @@ Cada linha mostra uma consulta individual. Os tempos são medianas de execução
 | Resumo da reunião 2, PIAPS e escalonamentos | 5,297 → 0,540 | 522 → 6 |
 | Resumo da reunião 2, comentários da reunião | 10,787 → 0,453 | 548 → 7 |
 | Dashboard da planta 2, snapshots | 6,378 → 0,133 | 309 → 12 |
-| Dashboard da planta 2, medições e metas | 21,917 → 1,265 | 1.979 → 157 |
+| Dashboard da planta 2, medições e metas | 20,451 → 1,492 | 1.979 → 157 |
 | PIAPS, escalonamentos vinculados | 2,398 → 0,306 | 247 → 25 |
 | PIAPS, comentários recentes | 5,070 → 0,500 | 547 → 35 |
 | Escalonamentos, sem filtros | 1,111 → 1,338 | 48 → 48 |

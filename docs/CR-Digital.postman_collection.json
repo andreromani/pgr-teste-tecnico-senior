@@ -1412,6 +1412,52 @@
                   }
                 }
               ]
+            },
+            {
+              "name": "Planta 7 - prioridade por indicador em 25/12/2026 (200)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{nest}}/api/dashboard/7?dias=30",
+                  "host": [
+                    "{{nest}}"
+                  ],
+                  "path": [
+                    "api",
+                    "dashboard",
+                    "7"
+                  ],
+                  "query": [
+                    {
+                      "key": "dias",
+                      "value": "30"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                      "const dados = pm.response.json();",
+                      "pm.test('Limite de snapshots', () => pm.expect(dados.snapshots.length).to.equal(30));",
+                      "pm.test('Consultas SQL e limite por data', () => { pm.expect(dados.consultas_sql).to.equal(3); dados.snapshots.forEach(s => pm.expect(s.kpis.length).to.be.at.most(8)); });",
+                      "pm.test('Delay entra sem importar Speed Loss de outra data', () => {",
+                      "  const dia = dados.snapshots.filter(s => s.periodo === '2026-12-25');",
+                      "  pm.expect(dia.length).to.equal(6);",
+                      "  dia.forEach(s => {",
+                      "    pm.expect(s.kpis.map(k => k.medicao_id)).to.eql([2175, 2316, 3895, 5419, 5507, 7459, 18152, 19697]);",
+                      "    pm.expect([...new Set(s.kpis.map(k => k.nome))]).to.have.members(['Delay', 'Waste', 'OEE']);",
+                      "  });",
+                      "});"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         },

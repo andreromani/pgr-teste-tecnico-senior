@@ -2,7 +2,10 @@
 
 Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API implementa as seis rotas de consulta do [legado em .NET 8](legado/README.md). O escopo desta entrega é backend.
 
-**Diferença em relação ao legado** — O resumo da reunião inclui `indicadores[].meta`, conforme a [seção 3.6 dos casos de uso](docs/use-cases.md#36-resumo-detalhado-de-reunião). O legado consultava a meta apenas para registro interno e não a retornava no JSON dessa rota. A [decisão técnica](DECISOES.md#meta-no-resumo-da-reunião) detalha a seleção do valor.
+**Diferenças em relação ao legado**
+
+- O resumo da reunião inclui `indicadores[].meta`, conforme a [seção 3.6 dos casos de uso](docs/use-cases.md#36-resumo-detalhado-de-reunião). O legado consultava a meta apenas para registro interno e não a retornava no JSON dessa rota. A [decisão técnica](DECISOES.md#meta-no-resumo-da-reunião) detalha a seleção do valor.
+- No dashboard, o legado podia omitir um indicador disponível ao limitar a consulta a oito medições. A [seleção de KPIs](DECISOES.md#seleção-de-kpis-no-dashboard) garante espaço para cada um dos quatro indicadores que tiver medição na mesma planta e data. Os valores consolidados do snapshot permanecem independentes do detalhamento.
 
 [Enunciado original](docs/desafio-original.md) · [Casos de uso](docs/use-cases.md) · [Decisões técnicas](DECISOES.md) · [Performance](docs/performance.md) · [Postman](docs/CR-Digital.postman_collection.json)
 

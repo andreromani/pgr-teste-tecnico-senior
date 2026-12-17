@@ -12,6 +12,14 @@ describe('Dashboard HTTP', () => {
     await banco.query(`
       INSERT INTO pg_temp.dashboard_snapshot (planta_id, periodo)
       SELECT 1, '2026-01-01' FROM generate_series(1, 31);
+      INSERT INTO pg_temp.planta (id, nome, codigo) VALUES (2, 'Outra', 'O');
+      INSERT INTO pg_temp.dashboard_snapshot (planta_id, periodo, oee)
+        VALUES (2, '2026-01-02', 85), (2, '2026-01-02', 86);
+      INSERT INTO pg_temp.indicador (id, nome) VALUES (2, 'Speed Loss'), (4, 'OEE');
+      INSERT INTO pg_temp.indicador_valor (id, planta_id, indicador_id, periodo)
+        SELECT n, 2, 1, '2026-01-02' FROM generate_series(2, 9) n;
+      INSERT INTO pg_temp.indicador_valor (id, planta_id, indicador_id, periodo) VALUES
+        (10, 2, 2, '2026-01-02'), (11, 2, 4, '2026-01-01'), (12, 1, 4, '2026-01-02');
     `);
     app = await iniciarAplicacao(banco);
   });
@@ -28,6 +36,17 @@ describe('Dashboard HTTP', () => {
       expect(body.consultas_sql).toBe(3);
     },
   );
+
+  it('preserva os consolidados e não completa KPIs com outra planta ou data', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/dashboard/2').expect(200);
+    expect(body.consultas_sql).toBe(3);
+    expect(body.snapshots).toMatchObject([{ oee: 86 }, { oee: 85 }]);
+    for (const snapshot of body.snapshots) {
+      expect(snapshot.kpis.map((k: { medicao_id: number }) => k.medicao_id))
+        .toEqual([2, 3, 4, 5, 6, 7, 8, 10]);
+      expect(snapshot.kpis[7].nome).toBe('Speed Loss');
+    }
+  });
 
   it('devolve o contrato de erro do parâmetro de rota', async () => {
     await request(app.getHttpServer()).get('/api/dashboard/abc').expect(400, { erro: 'ID de planta inválido' });
