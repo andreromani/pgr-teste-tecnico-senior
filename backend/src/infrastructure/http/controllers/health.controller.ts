@@ -1,7 +1,7 @@
 import {
   ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
-import { Controller, Get, InternalServerErrorException } from '@nestjs/common';
+import { Controller, Get, HttpException, InternalServerErrorException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { MetricasSql } from '../../database/metricas-sql';
 import { HealthResponseDto } from '../dtos/health/health-response.dto';
@@ -20,26 +20,31 @@ export class HealthController {
   @ApiOkResponse({ type: HealthResponseDto })
   @ApiInternalServerErrorResponse({ type: HealthErroResponseDto })
   async verificar(): Promise<HealthResponseDto> {
-    const disponivel = await this.banco.query('SELECT 1 AS ok')
-      .then((linhas) => linhas[0]?.ok === 1)
-      .catch(() => false);
+    try {
+      const linhas = await this.banco.query('SELECT 1 AS ok');
+      if (linhas[0]?.ok !== 1) throw this.bancoIndisponivel();
 
-    if (!disponivel) {
-      const erro: HealthErroResponseDto = {
-        status: 'erro',
+      return {
+        status: 'ok',
         servico: 'cr-digital-legado',
-        banco: 'offline',
-        detalhe: 'Falha ao verificar banco',
+        banco: 'postgres',
+        ultimaRequisicaoEm: this.metricas.ultimaRequisicaoEm,
+        consultasAcumuladas: this.metricas.consultasAcumuladas,
       };
-      throw new InternalServerErrorException(erro);
-    }
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
 
-    return {
-      status: 'ok',
+      throw this.bancoIndisponivel(cause);
+    }
+  }
+
+  private bancoIndisponivel(cause?: unknown): InternalServerErrorException {
+    const erro: HealthErroResponseDto = {
+      status: 'erro',
       servico: 'cr-digital-legado',
-      banco: 'postgres',
-      ultimaRequisicaoEm: this.metricas.ultimaRequisicaoEm,
-      consultasAcumuladas: this.metricas.consultasAcumuladas,
+      banco: 'offline',
+      detalhe: 'Falha ao verificar banco',
     };
+    return new InternalServerErrorException(erro, { cause });
   }
 }

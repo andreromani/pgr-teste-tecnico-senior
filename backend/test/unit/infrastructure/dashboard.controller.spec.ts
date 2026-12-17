@@ -12,6 +12,14 @@ function preparar() {
 }
 
 describe('DashboardController', () => {
+  it('preserva a causa quando o mapeamento falha', async () => {
+    const { controller, executar } = preparar();
+    executar.mockResolvedValue({ planta: null, snapshots: [] });
+    await expect(controller.obter({ plantaId: '1' }, {})).rejects.toMatchObject({
+      status: 500, cause: expect.any(TypeError), response: { detalhe: 'Falha ao consultar dashboard' },
+    });
+  });
+
   it('encaminha os filtros e responde com as métricas', async () => {
     const { controller, executar } = preparar();
     executar.mockResolvedValue({ planta: { id: 1, nome: 'Beta', codigo: 'B' }, snapshots: [] });

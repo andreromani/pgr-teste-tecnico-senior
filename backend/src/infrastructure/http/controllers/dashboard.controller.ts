@@ -2,7 +2,7 @@ import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-
 import {
   ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse, ApiNotFoundResponse,
 } from '@nestjs/swagger';
-import { Controller, Get, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
+import { Controller, Get, HttpException, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
 import { ObterDashboardUseCase } from '../../../application/use-cases/dashboard/obter-dashboard.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { DashboardParamsDto } from '../dtos/dashboard/dashboard-params.dto';
@@ -32,13 +32,25 @@ export class DashboardController {
     @Query() filtros: DashboardQueryDto,
   ): Promise<DashboardResponseDto> {
     const inicio = performance.now();
-    const dados = await this.obterDashboard.executar(parametros.plantaId, filtros.dias).catch(() => {
+
+    try {
+      const dados = await this.obterDashboard.executar(parametros.plantaId, filtros.dias);
+      if (!dados) {
+        throw new NotFoundException({ erro: 'Planta não encontrada' });
+      }
+
+      return mapearDashboard(
+        dados,
+        Math.floor(performance.now() - inicio),
+        this.metricas.consultasNaRequisicao,
+      );
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
+
       throw new InternalServerErrorException({
         erro: 'Erro ao carregar dashboard da planta',
         detalhe: 'Falha ao consultar dashboard',
-      });
-    });
-    if (!dados) throw new NotFoundException({ erro: 'Planta não encontrada' });
-    return mapearDashboard(dados, Math.floor(performance.now() - inicio), this.metricas.consultasNaRequisicao);
+      }, { cause });
+    }
   }
 }

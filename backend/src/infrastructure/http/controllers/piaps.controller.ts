@@ -2,7 +2,7 @@ import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-
 import {
   ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse,
 } from '@nestjs/swagger';
-import { Controller, Get, InternalServerErrorException, Query } from '@nestjs/common';
+import { Controller, Get, HttpException, InternalServerErrorException, Query } from '@nestjs/common';
 import { ListarPiapsUseCase } from '../../../application/use-cases/piaps/listar-piaps.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { ListarPiapsQueryDto } from '../dtos/piaps/listar-piaps-query.dto';
@@ -27,14 +27,21 @@ export class PiapsController {
   })
   async listar(@Query() filtros: ListarPiapsQueryDto): Promise<ListarPiapsResponseDto> {
     const inicio = performance.now();
+
     try {
       const itens = await this.listarPiaps.executar(filtros);
-      return mapearPiaps(itens, Math.floor(performance.now() - inicio), this.metricas.consultasNaRequisicao);
-    } catch {
+      return mapearPiaps(
+        itens,
+        Math.floor(performance.now() - inicio),
+        this.metricas.consultasNaRequisicao,
+      );
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
+
       throw new InternalServerErrorException({
         erro: 'Erro ao consultar PIAPS',
         detalhe: 'Falha ao consultar PIAPS',
-      });
+      }, { cause });
     }
   }
 }

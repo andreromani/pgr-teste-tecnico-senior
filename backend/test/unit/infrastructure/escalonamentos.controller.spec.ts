@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import type { ListarEscalonamentosUseCase } from '../../../src/application/use-cases/escalonamentos/listar-escalonamentos.use-case';
 import type { MetricasSql } from '../../../src/infrastructure/database/metricas-sql';
 import { EscalonamentosController } from '../../../src/infrastructure/http/controllers/escalonamentos.controller';
@@ -7,6 +8,12 @@ describe('EscalonamentosController', () => {
   const controller = new EscalonamentosController(
     { executar } as unknown as ListarEscalonamentosUseCase, { consultasNaRequisicao: 1 } as MetricasSql,
   );
+
+  it('repassa a exceção HTTP original', async () => {
+    const erro = new ServiceUnavailableException();
+    executar.mockRejectedValueOnce(erro);
+    await expect(controller.listar({})).rejects.toBe(erro);
+  });
 
   it('encaminha os filtros e inclui as métricas', async () => {
     executar.mockResolvedValue([]);

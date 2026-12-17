@@ -4,6 +4,40 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { configurarAplicacao } from '../../src/configurar-aplicacao';
 import { MetricasSql } from '../../src/infrastructure/database/metricas-sql';
+import { iniciarAplicacao } from '../fixtures/aplicacao';
+
+describe('Falhas de banco tratadas pelos controllers', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    class FalhaBanco extends Error {}
+    const falhar = (): never => { throw new FalhaBanco('SQL confidencial'); };
+    app = await iniciarAplicacao({
+      subscribers: [], query: falhar, createQueryBuilder: falhar,
+    } as unknown as DataSource);
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+  afterAll(async () => { await app.close(); });
+
+  it.each([
+    ['/health', 'verificar banco'],
+    ['/api/reunioes', 'consultar reuniões'],
+    ['/api/reunioes/1/resumo', 'consultar reunião'],
+    ['/api/dashboard/2', 'consultar dashboard'],
+    ['/api/piaps', 'consultar PIAPS'],
+    ['/api/escalonamentos', 'consultar escalonamentos'],
+  ])('registra só o tipo da causa no GET %s', async (rota, operacao) => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const resposta = await request(app.getHttpServer()).get(rota).expect(500);
+    expect(resposta.body.detalhe).toBe('Falha ao ' + operacao);
+    expect(resposta.text).not.toMatch(/FalhaBanco|confidencial|cause|stack/);
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({
+      requestId: resposta.headers['x-request-id'], statusCode: 500, erro: 'FalhaBanco',
+    }));
+    expect(JSON.stringify(log.mock.calls)).not.toContain('confidencial');
+  });
+});
 
 @Controller('teste')
 class TesteController {

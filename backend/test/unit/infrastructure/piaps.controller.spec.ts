@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import type { ListarPiapsUseCase } from '../../../src/application/use-cases/piaps/listar-piaps.use-case';
 import type { MetricasSql } from '../../../src/infrastructure/database/metricas-sql';
 import { PiapsController } from '../../../src/infrastructure/http/controllers/piaps.controller';
@@ -7,6 +8,12 @@ describe('PiapsController', () => {
   const controller = new PiapsController(
     { executar } as unknown as ListarPiapsUseCase, { consultasNaRequisicao: 1 } as MetricasSql,
   );
+
+  it('repassa a exceção HTTP original', async () => {
+    const erro = new ServiceUnavailableException();
+    executar.mockRejectedValueOnce(erro);
+    await expect(controller.listar({})).rejects.toBe(erro);
+  });
 
   it('encaminha os filtros e inclui as métricas', async () => {
     executar.mockResolvedValue([]);

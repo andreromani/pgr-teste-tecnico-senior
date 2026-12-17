@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import type { ListarReunioesUseCase } from '../../../src/application/use-cases/reunioes/listar-reunioes.use-case';
 import type { ObterResumoReuniaoUseCase } from '../../../src/application/use-cases/reunioes/obter-resumo-reuniao.use-case';
 import type { MetricasSql } from '../../../src/infrastructure/database/metricas-sql';
@@ -15,6 +16,21 @@ function preparar() {
 }
 
 describe('ReunioesController', () => {
+  it('preserva a causa quando o mapeamento do resumo falha', async () => {
+    const { controller, resumo } = preparar();
+    resumo.mockResolvedValue({ reuniao: null });
+    await expect(controller.resumo({ id: '1' })).rejects.toMatchObject({
+      status: 500, cause: expect.any(TypeError), response: { detalhe: 'Falha ao consultar reunião' },
+    });
+  });
+
+  it('repassa a exceção HTTP original da listagem', async () => {
+    const { controller, listar } = preparar();
+    const erro = new ServiceUnavailableException();
+    listar.mockRejectedValue(erro);
+    await expect(controller.listar({})).rejects.toBe(erro);
+  });
+
   it('repassa filtros e não expõe campos internos da listagem', async () => {
     const { controller, listar } = preparar();
     listar.mockResolvedValue([{ id: 4, nivel: 'N4', interno: true }]);

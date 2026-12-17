@@ -88,7 +88,9 @@ Cada requisição recebe um identificador gerado pela API. O cabeçalho `X-Reque
 
 O middleware registra método, modelo da rota, status HTTP, duração e número de consultas SQL. A contagem reutiliza o contexto assíncrono de cada requisição. O tempo do log inclui a validação e o envio da resposta, por isso pode diferir do `tempo_ms` retornado pelo controller.
 
-O logger nativo usa `log` para informação, `warn` para respostas 4xx e conexões interrompidas e `error` para respostas 5xx. Em uma interrupção, o registro traz `interrompida: true` e status nulo. Para exceções inesperadas, o filtro registra apenas o tipo do erro junto à requisição. A omissão da mensagem original e da pilha de chamadas limita o diagnóstico, mas evita expor SQL e valores enviados ao banco.
+O logger nativo usa `log` para informação, `warn` para respostas 4xx e conexões interrompidas e `error` para respostas 5xx. Em uma interrupção, o registro traz `interrompida: true` e status nulo.
+
+Ao converter uma falha em HTTP 500, os controllers preservam a exceção original em `cause`. O filtro identifica o tipo da causa e o middleware o inclui em `message.erro` no mesmo registro da requisição. Se não houver causa, o filtro usa o tipo da própria exceção. O log omite a mensagem original e a pilha de chamadas para evitar a exposição de SQL e valores enviados ao banco. A resposta HTTP mantém o formato de erro de cada rota.
 
 ## Execução em contêiner
 

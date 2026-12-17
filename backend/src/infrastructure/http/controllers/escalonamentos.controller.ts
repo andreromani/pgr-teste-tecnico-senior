@@ -2,7 +2,7 @@ import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-
 import {
   ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse,
 } from '@nestjs/swagger';
-import { Controller, Get, InternalServerErrorException, Query } from '@nestjs/common';
+import { Controller, Get, HttpException, InternalServerErrorException, Query } from '@nestjs/common';
 import { ListarEscalonamentosUseCase } from '../../../application/use-cases/escalonamentos/listar-escalonamentos.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { ListarEscalonamentosQueryDto } from '../dtos/escalonamentos/listar-escalonamentos-query.dto';
@@ -30,14 +30,21 @@ export class EscalonamentosController {
   })
   async listar(@Query() filtros: ListarEscalonamentosQueryDto): Promise<ListarEscalonamentosResponseDto> {
     const inicio = performance.now();
+
     try {
       const itens = await this.listarEscalonamentos.executar(filtros);
-      return mapearEscalonamentos(itens, Math.floor(performance.now() - inicio), this.metricas.consultasNaRequisicao);
-    } catch {
+      return mapearEscalonamentos(
+        itens,
+        Math.floor(performance.now() - inicio),
+        this.metricas.consultasNaRequisicao,
+      );
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
+
       throw new InternalServerErrorException({
         erro: 'Erro ao consultar escalonamentos',
         detalhe: 'Falha ao consultar escalonamentos',
-      });
+      }, { cause });
     }
   }
 }

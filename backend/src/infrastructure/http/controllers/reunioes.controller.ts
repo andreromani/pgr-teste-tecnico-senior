@@ -2,7 +2,7 @@ import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-
 import {
   ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse, ApiNotFoundResponse,
 } from '@nestjs/swagger';
-import { Controller, Get, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
+import { Controller, Get, HttpException, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
 import { ObterResumoReuniaoUseCase } from '../../../application/use-cases/reunioes/obter-resumo-reuniao.use-case';
 import { ResumoReuniaoParamsDto } from '../dtos/reunioes/resumo-reuniao-params.dto';
 import { ResumoReuniaoResponseDto } from '../dtos/reunioes/resumo-reuniao-response.dto';
@@ -35,16 +35,26 @@ export class ReunioesController {
   })
   async resumo(@Param() parametros: ResumoReuniaoParamsDto): Promise<ResumoReuniaoResponseDto> {
     const inicio = performance.now();
-    const dados = await this.obterResumo.executar(parametros.id).catch(() => {
+
+    try {
+      const dados = await this.obterResumo.executar(parametros.id);
+      if (!dados) {
+        throw new NotFoundException({ erro: 'Reunião não encontrada' });
+      }
+
+      return mapearResumo(
+        dados,
+        Math.floor(performance.now() - inicio),
+        this.metricas.consultasNaRequisicao,
+      );
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
+
       throw new InternalServerErrorException({
         erro: 'Erro ao montar resumo da reunião',
         detalhe: 'Falha ao consultar reunião',
-      });
-    });
-    if (!dados) throw new NotFoundException({ erro: 'Reunião não encontrada' });
-    return mapearResumo(
-      dados, Math.floor(performance.now() - inicio), this.metricas.consultasNaRequisicao,
-    );
+      }, { cause });
+    }
   }
 
   @Get()
@@ -68,11 +78,13 @@ export class ReunioesController {
         Math.floor(performance.now() - inicio),
         this.metricas.consultasNaRequisicao,
       );
-    } catch {
+    } catch (cause) {
+      if (cause instanceof HttpException) throw cause;
+
       throw new InternalServerErrorException({
         erro: 'Erro ao listar reuniões',
         detalhe: 'Falha ao consultar reuniões',
-      });
+      }, { cause });
     }
   }
 }
