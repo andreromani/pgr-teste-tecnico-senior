@@ -9,6 +9,7 @@ import { ComentarioOrm } from '../entities/comentario.orm';
 import { EscalonamentoOrm } from '../entities/escalonamento.orm';
 import { IndicadorOrm } from '../entities/indicador.orm';
 import { IndicadorValorOrm } from '../entities/indicador-valor.orm';
+import { MetaIndicadorOrm } from '../entities/meta-indicador.orm';
 import { PessoaOrm } from '../entities/pessoa.orm';
 import { PiapOrm } from '../entities/piap.orm';
 import { PilarOrm } from '../entities/pilar.orm';
@@ -95,7 +96,12 @@ export class TypeOrmResumoReuniaoRepository extends ResumoReuniaoRepository {
 
   private medicoes(id: string): Promise<MedicaoRegistrada[]> {
     return this.banco.createQueryBuilder(IndicadorValorOrm, 'v')
+      .innerJoin(ReuniaoOrm, 'r', 'r.id = v.reuniaoId')
       .leftJoin(IndicadorOrm, 'i', 'i.id = v.indicadorId')
+      .leftJoin(MetaIndicadorOrm, 'm',
+        'm.plantaId = r.plantaId AND m.indicadorId = v.indicadorId AND m.periodo = v.periodo')
+      // Uma linha por medição. O menor ID da meta desempata, como no dashboard.
+      .distinctOn(['v.id'])
       .where('v.reuniaoId = :id', { id })
       .select('CAST(v.id AS float8)', 'id')
       .addSelect('COALESCE(v.indicadorId, 0)', 'indicador_id')
@@ -105,11 +111,14 @@ export class TypeOrmResumoReuniaoRepository extends ResumoReuniaoRepository {
       .addSelect('COALESCE(v.real, 0)', 'real')
       .addSelect('COALESCE(v.acumulado, 0)', 'acumulado')
       .addSelect('v.overrideValor', 'override_valor')
+      .addSelect('m.valor', 'meta_periodo')
+      .addSelect('COALESCE(i.meta, 0)', 'meta_padrao')
       .addSelect("COALESCE(v.origem, 'SISTEMA')", 'origem')
       .addSelect('COALESCE(i.limiteVerde, 0)', 'limite_verde')
       .addSelect('COALESCE(i.limiteAmarelo, 0)', 'limite_amarelo')
       .addSelect('i.id IS NOT NULL', 'tem_definicao')
       .orderBy('v.id')
+      .addOrderBy('m.id')
       .getRawMany<MedicaoRegistrada>();
   }
 

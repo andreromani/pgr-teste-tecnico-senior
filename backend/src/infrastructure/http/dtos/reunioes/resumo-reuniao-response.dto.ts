@@ -107,6 +107,9 @@ export class IndicadorResumoResponseDto {
   @ApiProperty({ example: 3.5 })
   readonly valor_efetivo!: number;
 
+  @ApiProperty({ example: 85, description: 'Meta do período ou meta padrão. Campo ausente no resumo legado.' })
+  readonly meta!: number;
+
   @ApiProperty()
   readonly origem!: string;
 

@@ -34,7 +34,7 @@ describe('API com PostgreSQL temporário', () => {
     const { body } = await request(app.getHttpServer()).get('/api/reunioes/1/resumo').expect(200);
     expect(body).toMatchObject({
       consultas_sql: 7, tempo_total_pilares_segundos: 42,
-      indicadores: [{ real: 10, valor_efetivo: 0, semaforo: 'VERDE' }],
+      indicadores: [{ real: 10, valor_efetivo: 0, meta: 8, semaforo: 'VERDE' }],
     });
   });
 

@@ -19,6 +19,13 @@ async function comparar(rota: string, status: number, consultas: number) {
   const novo = await request(app.getHttpServer()).get(rota).expect(status);
   const dados = semMetricas(novo.body);
   const esperado = semMetricas(original.body);
+  if (status === 200 && rota.endsWith('/resumo')) {
+    // A seção 3.6 exige meta. Apenas esse campo adicional é retirado da comparação.
+    for (const indicador of dados.indicadores as Record<string, unknown>[]) {
+      expect(indicador.meta).toEqual(expect.any(Number));
+      delete indicador.meta;
+    }
+  }
   expect(dados).toEqual(esperado);
   // A comparação estrutural sozinha não verifica a ordem das propriedades.
   expect(JSON.stringify(dados)).toBe(JSON.stringify(esperado));

@@ -27,6 +27,16 @@ O QueryBuilder do TypeORM permite parametrizar filtros e selecionar apenas os ca
 
 ## Compatibilidade com o legado
 
+### Meta no resumo da reunião
+
+A seção 3.6 de [casos de uso](docs/use-cases.md) pede a meta de cada indicador. O [legado](legado/GerenciadorCrDigital.cs) consultava a meta para registro em memória, mas omitia o campo no JSON de `GET /api/reunioes/:id/resumo`. Para atender à especificação, acrescentei `indicadores[].meta` como número. Clientes que validam um conjunto fechado de propriedades precisam aceitar esse campo adicional.
+
+A consulta associa a planta da reunião, o indicador e a data da medição. Quando há mais de uma meta para essa combinação, o menor ID desempata, como no dashboard. O `DISTINCT ON` por ID da medição evita duplicar indicadores. Se a meta do período estiver ausente ou for inválida, vale a meta padrão do indicador. Zero é válido. A classificação do semáforo continua usando os limites verde e amarelo.
+
+O resumo mantém sete consultas para reuniões existentes. Além das métricas, o teste de contrato exclui apenas o novo campo da comparação com o legado, após validar seu tipo. Testes unitários, de integração e HTTP verificam a escolha do valor.
+
+### Semáforos e histórico
+
 O resumo e o dashboard classificam a faixa de alerta do OEE de forma diferente. O resumo pode retornar verde onde o dashboard retorna amarelo. A classificação recebe o contexto da rota para reproduzir essa diferença até que a regra seja revista com a área de negócio. No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data se repete.
 
 O backend mantém os campos do contrato, inclusive o nome de serviço retornado pelo health check. Cálculos usados apenas em registros internos do legado, como a prioridade auxiliar dos PIAPS e a profundidade da cadeia de escalonamentos, ficaram fora da implementação. A resposta continua expondo o vínculo com o evento imediatamente anterior.

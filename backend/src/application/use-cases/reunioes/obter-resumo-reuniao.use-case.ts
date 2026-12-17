@@ -15,6 +15,7 @@ function apurar(m: MedicaoRegistrada): IndicadorResumo {
     acumulado: m.acumulado,
     override_valor: override,
     valor_efetivo: efetivo,
+    meta: converterNumeroLegado(m.meta_periodo) ?? m.meta_padrao,
     origem: m.origem,
     semaforo: m.tem_definicao
       ? classificarIndicador(m.nome, efetivo, m.limite_verde, m.limite_amarelo, 'resumo')

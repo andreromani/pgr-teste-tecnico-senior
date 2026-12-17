@@ -912,7 +912,9 @@
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "const dados = pm.response.json();",
                       "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
-                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));",
+                      "pm.test('Meta de cada indicador', () => dados.indicadores.forEach(i => pm.expect(i.meta).to.be.a('number')));",
+                      "pm.test('Meta de Delay na base original', () => pm.expect(dados.indicadores.find(i => i.nome === 'Delay').meta).to.equal(8));"
                     ]
                   }
                 }
@@ -945,7 +947,8 @@
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "const dados = pm.response.json();",
                       "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
-                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));",
+                      "pm.test('Meta de cada indicador', () => dados.indicadores.forEach(i => pm.expect(i.meta).to.be.a('number')));"
                     ]
                   }
                 }
@@ -978,7 +981,8 @@
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "const dados = pm.response.json();",
                       "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
-                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));",
+                      "pm.test('Meta de cada indicador', () => dados.indicadores.forEach(i => pm.expect(i.meta).to.be.a('number')));"
                     ]
                   }
                 }
@@ -1011,7 +1015,8 @@
                       "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                       "const dados = pm.response.json();",
                       "pm.test('Estrutura esperada', () => { pm.expect(dados.reuniao.id).to.equal(Number(pm.request.url.path[2])); pm.expect(dados.pilares).to.be.an('array'); });",
-                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));"
+                      "pm.test('Sete consultas SQL', () => pm.expect(dados.consultas_sql).to.equal(7));",
+                      "pm.test('Meta de cada indicador', () => dados.indicadores.forEach(i => pm.expect(i.meta).to.be.a('number')));"
                     ]
                   }
                 }

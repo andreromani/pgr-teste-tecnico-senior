@@ -28,9 +28,9 @@ export async function abrirBancoTemporario(): Promise<DataSource> {
         VALUES (1, 1, true), (1, 2, false);
       INSERT INTO pg_temp.pilar (id, descricao, ordem) VALUES (1, 'Segurança', 1);
       INSERT INTO pg_temp.reuniao_pilar (reuniao_id, pilar_id, timer_segundos) VALUES (1, 1, 42);
-      INSERT INTO pg_temp.indicador (id, nome, limite_verde, limite_amarelo) VALUES (1, 'Delay', 4, 8);
-      INSERT INTO pg_temp.indicador_valor (id, reuniao_id, indicador_id, real, override_valor)
-        VALUES (1, 1, 1, 10, '0');
+      INSERT INTO pg_temp.indicador (id, nome, meta, limite_verde, limite_amarelo) VALUES (1, 'Delay', 8, 4, 8);
+      INSERT INTO pg_temp.indicador_valor (id, reuniao_id, indicador_id, real, override_valor, periodo)
+        VALUES (1, 1, 1, 10, '0', '2026-01-01');
       INSERT INTO pg_temp.plano_acao (id, reuniao_id, dono_id, status, concluido) VALUES
         (1, 1, 1, 'ABERTO', false), (2, 1, 2, 'CANCELADO', false),
         (3, 1, 1, 'CONCLUIDO', false), (4, 1, 1, 'ABERTO', true);

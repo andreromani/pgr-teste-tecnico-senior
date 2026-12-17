@@ -36,6 +36,8 @@ interface Medicao {
 }
 
 export interface MedicaoRegistrada extends Medicao {
+  meta_periodo: string | null;
+  meta_padrao: number;
   override_valor: string | null;
   limite_verde: number;
   limite_amarelo: number;
@@ -43,6 +45,7 @@ export interface MedicaoRegistrada extends Medicao {
 }
 
 export interface IndicadorResumo extends Medicao {
+  meta: number;
   override_valor: number | null;
   valor_efetivo: number;
   semaforo: Semaforo;
