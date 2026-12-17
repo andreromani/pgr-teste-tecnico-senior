@@ -1,15 +1,35 @@
-# Desempenho das consultas no PostgreSQL
+# Desempenho da API e das consultas no PostgreSQL
+
+## Comparação com o legado
+
+As duas aplicações consultaram a mesma base local, com os 15 índices originais. O NestJS rodou no Docker e o legado .NET 8 no Windows. Para cada rota, executei uma requisição de aquecimento em cada API e depois três pares de requisições sequenciais, sempre começando pelo legado. A tabela apresenta a mediana de `tempo_ms` informada pelas próprias aplicações. A contagem de consultas permaneceu constante nas três execuções medidas.
+
+| GET | SQL legado | SQL NestJS | Legado (ms) | NestJS (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| `/api/reunioes` | 61 | 1 | 1.758 | 23 |
+| `/api/reunioes/1/resumo` | 28 | 7 | 848 | 146 |
+| `/api/dashboard/2` | 96 | 3 | 2.850 | 33 |
+| `/api/piaps` | 45 | 3 | 1.481 | 15 |
+| `/api/escalonamentos` | 20 | 1 | 662 | 4 |
+
+Os corpos JSON coincidiram após excluir as métricas e, apenas no resumo, o campo adicional `indicadores[].meta` exigido pela seção 3.6 dos casos de uso. O legado consultava a meta sem incluí-la na resposta. Na reunião 1, as quatro medições de Delay retornaram meta 8, sem duplicação.
+
+Repeti a medição do resumo após acrescentar a meta. A mediana do NestJS passou de 30 para 146 ms entre as amostras. A junção com as metas e o desempate por ID acrescentam trabalho à consulta sem aumentar o número de chamadas ao banco. Como as execuções ocorreram em momentos diferentes, não é possível atribuir toda a variação à mudança.
+
+O legado mantém um cache de plantas que pode alterar a contagem de consultas em escalonamentos. Os tempos dependem da máquina, da conexão de cada aplicação com o banco e do estado dos caches. Esta amostra local não mede concorrência ou capacidade de produção.
+
+## Efeito dos índices opcionais
 
 O teste compara as mesmas consultas do NestJS com o schema original e com os oito índices de [indices.sql](../sql/indices.sql). A base local contém 20 mil reuniões, 64 mil medições, 8 mil PIAPS e 25 mil comentários. Os 23 resultados SQL dos sete cenários permaneceram idênticos, inclusive na ordem das linhas.
 
-## Resultados
+### Resultados por consulta
 
 Cada linha mostra uma consulta individual. Os tempos são medianas de execução no PostgreSQL em milissegundos, sem planejamento, rede ou processamento HTTP. Os blocos incluem acessos ao cache compartilhado e leituras, inclusive acessos repetidos. As setas indicam a mudança do schema original para o cenário com índices.
 
 | Rota e consulta | Mediana em ms | Acessos a blocos |
 | --- | ---: | ---: |
 | Reuniões, listagem | 13,716 → 1,292 | 782 → 159 |
-| Resumo da reunião 2, indicadores | 7,808 → 0,382 | 1.449 → 7 |
+| Resumo da reunião 2, indicadores com metas | 49,366 → 9,068 | 1.927 → 126 |
 | Resumo da reunião 2, planos e comentários | 11,496 → 0,510 | 953 → 8 |
 | Resumo da reunião 2, PIAPS e escalonamentos | 5,297 → 0,540 | 522 → 6 |
 | Resumo da reunião 2, comentários da reunião | 10,787 → 0,453 | 548 → 7 |
