@@ -1,5 +1,20 @@
 # Decisões técnicas
 
+## Escopo da API
+
+Adotei como escopo os seis contratos GET da seção 3 do [enunciado](docs/desafio-original.md) e da seção 3 dos [casos de uso](docs/use-cases.md). A seção 2 dos casos de uso descreve as jornadas operacionais que orientam a interpretação dos dados. Como o desafio pede a substituição da API de referência e especifica apenas rotas de consulta, limitei a implementação às operações de leitura.
+
+| Jornada | O que a API entrega | Operações fora do escopo |
+| --- | --- | --- |
+| Reuniões | Presenças, papéis, tempos por pilar e síntese | Abrir ou encerrar reuniões, registrar presença e operar cronômetros |
+| Indicadores | Medições, metas, acumulados, overrides existentes e semáforos | Lançar overrides, recalcular períodos históricos e abrir planos automaticamente |
+| PIAPS e escalonamentos | Anomalias, prioridades registradas, comentários e vínculos entre eventos | Cadastrar ocorrências, alterar status, escalonar e enviar notificações |
+| Planos de ação | Responsáveis, prazos, status e comentários no resumo da reunião | Criar, atualizar ou concluir planos |
+
+Por exemplo, a seção 2.2 prevê recálculo retroativo. O dashboard exibe o campo `recalculado` armazenado no snapshot. A API não inicia o reprocessamento nem grava resultados. Os cálculos feitos durante as consultas, como a aplicação de um override ao valor real, servem apenas para compor a resposta.
+
+A primeira carga e a criação de índices opcionais são operações administrativas executadas separadamente, sem endpoints HTTP.
+
 ## Linguagem do domínio
 
 Mantive os termos de negócio em português para seguir o vocabulário do legado, do banco e dos casos de uso. Por exemplo, a rota de reuniões chama `ListarReunioesUseCase`, que depende de `ReuniaoRepository` e consulta a tabela `reuniao`. Essa correspondência facilita conferir uma regra entre as duas implementações. Os identificadores seguem a grafia sem acentos usada no código original.

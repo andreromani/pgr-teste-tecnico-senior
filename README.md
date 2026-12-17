@@ -1,6 +1,8 @@
 # CR Digital | API de rotinas industriais
 
-Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API implementa as seis rotas de consulta do [legado em .NET 8](legado/README.md). O escopo desta entrega é backend.
+Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API é **somente de leitura** e implementa as seis rotas GET do [legado em .NET 8](legado/README.md). Permite verificar a disponibilidade do serviço e consultar reuniões, indicadores, PIAPS, escalonamentos e planos de ação já registrados.
+
+O [escopo da API](DECISOES.md#escopo-da-api) segue os contratos da seção 3 dos casos de uso. Operações como registrar presença, lançar overrides e reprocessar períodos históricos ficam fora desta entrega. A primeira carga do banco é uma etapa separada da execução da API.
 
 ## Compatibilidade com o legado
 
