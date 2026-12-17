@@ -33,7 +33,9 @@ O backend mantém os campos do contrato, inclusive o nome de serviço retornado 
 
 ## Execução em contêiner
 
-O Dockerfile compila TypeScript em uma etapa separada. A imagem final executa o JavaScript com o usuário `node` e as dependências de produção. O Compose aguarda a disponibilidade do PostgreSQL. A carga dos dados é explícita porque os scripts originais limpam as tabelas existentes. O health check da API testa a conexão com o banco, sem verificar a presença dos dados.
+O Dockerfile compila TypeScript em uma etapa separada. A imagem final executa o JavaScript com o usuário `node` e as dependências de produção. O Compose aguarda a disponibilidade do PostgreSQL. O health check da API testa a conexão com o banco, sem verificar a presença dos dados.
+
+O serviço opcional `carga` usa o cliente do PostgreSQL 16 e monta o diretório SQL em modo somente leitura. Ele importa os CSVs versionados em uma única transação e recusa a execução se houver tabelas no schema público. A inicialização normal não chama esse serviço. Os scripts originais permanecem disponíveis para reprodução do ambiente de referência.
 
 ## Banco de dados e índices opcionais
 

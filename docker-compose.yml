@@ -19,9 +19,21 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+  carga:
+    profiles: ["inicializacao"]
+    image: postgres:16-alpine
+    depends_on:
+      pgr-postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: pgr_dev_password
+    volumes:
+      - ./sql:/sql:ro
+    working_dir: /sql
+    command: ["psql", "-h", "pgr-postgres", "-U", "pgr_dev", "-d", "pgr_teste", "-f", "primeira-carga.sql"]
   pgr-postgres:
     image: postgres:16-alpine
-    container_name: pgr-postgres
+    container_name: ${PGR_DB_CONTAINER:-pgr-postgres}
     environment:
       POSTGRES_DB: pgr_teste
       POSTGRES_USER: pgr_dev

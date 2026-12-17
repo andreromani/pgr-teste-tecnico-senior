@@ -6,43 +6,38 @@ Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API mantém os c
 
 ## Executar com Docker
 
-Execute os comandos na raiz do repositório com Docker e Compose v2 ativos. **Se a base já estiver carregada**, basta iniciar os serviços.
+Use Docker com Compose v2 e execute os comandos na raiz do projeto. O fluxo em contêiner inclui o Node.js e o cliente PostgreSQL. O SDK .NET 8 só é necessário para executar o legado e os testes de contrato.
+
+### Primeira execução com banco vazio
+
+```sh
+docker compose up -d --wait pgr-postgres
+docker compose run --rm carga
+docker compose up -d --build --wait
+```
+
+O segundo comando pode levar alguns minutos. Aguarde a mensagem **COMMIT** antes de iniciar a API. O [script de primeira carga](sql/primeira-carga.sql) importa os 14 CSVs versionados e recusa a execução se o schema `public` já contiver tabelas. Em caso de erro, a transação desfaz a importação. Os índices adicionais são opcionais.
+
+### Banco já carregado
 
 ```sh
 docker compose up -d --build --wait
 docker compose ps
 ```
 
-Abra [a listagem de reuniões](http://localhost:3000/api/reunioes). Com a massa fornecida, a resposta contém 12 itens e `consultas_sql` igual a 1. O [health check](http://localhost:3000/health) verifica a conexão com o PostgreSQL mesmo quando as tabelas ainda não existem.
-
-O Compose preserva o volume do PostgreSQL. A inicialização do backend não carrega dados nem instala índices. Para pausar os serviços, use `docker compose stop`. Para retomá-los, use `docker compose start`.
-
-## Primeira carga em ambiente vazio
-
-Se tiver dúvida sobre o estado do banco, inicie apenas o PostgreSQL e confira as tabelas existentes.
+A inicialização normal preserva o volume. Se tiver dúvida sobre o estado do banco, inicie apenas o PostgreSQL com `docker compose up -d --wait pgr-postgres` e confira as tabelas antes de continuar.
 
 ```sh
-docker compose up -d --wait pgr-postgres
 docker compose exec -T pgr-postgres psql -U pgr_dev -d pgr_teste -c "SELECT tablename FROM pg_tables WHERE schemaname='public';"
 ```
 
-**Use os scripts abaixo somente em uma base nova, sem tabelas.** Ambos os scripts originais regeneram os CSVs locais e executam `TRUNCATE` nas tabelas antes de importar os dados. Se já houver tabelas, confira a base antes de prosseguir. Para uma base populada, pule a carga.
+**Atenção** — Os scripts originais `scripts/carga.ps1` e `scripts/carga.sh` regeneram os CSVs e executam `TRUNCATE`. O fluxo acima dispensa esses scripts.
 
-A carga requer Node.js 20 ou superior na máquina. Escolha um dos comandos conforme o terminal.
+### Verificar a execução
 
-**PowerShell**
+Abra [a listagem de reuniões](http://localhost:3000/api/reunioes). Com a massa fornecida, a resposta contém 12 itens e `consultas_sql` igual a 1. O [health check](http://localhost:3000/health) verifica a conexão com o PostgreSQL mesmo quando as tabelas ainda não existem.
 
-```powershell
-.\scripts\carga.ps1
-```
-
-**Linux, macOS ou WSL**
-
-```bash
-bash scripts/carga.sh
-```
-
-Após a carga, execute `docker compose up -d --build --wait`. A API fica disponível em `http://localhost:3000`. As portas externas podem ser definidas por `PGR_API_PORT` e `PGR_DB_PORT` (padrões 3000 e 55432). Dentro da rede Docker, a API acessa `pgr-postgres:5432`.
+Para pausar e retomar os serviços, use `docker compose stop` e `docker compose start`. As portas externas são configuráveis por `PGR_API_PORT` e `PGR_DB_PORT` (padrões 3000 e 55432). Dentro da rede Docker, a API acessa `pgr-postgres:5432`.
 
 ## Consultar a API
 
