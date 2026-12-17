@@ -1,10 +1,15 @@
+import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-response.dto';
+import {
+  ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse,
+} from '@nestjs/swagger';
 import { Controller, Get, InternalServerErrorException, Query } from '@nestjs/common';
 import { ListarPiapsUseCase } from '../../../application/use-cases/piaps/listar-piaps.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { ListarPiapsQueryDto } from '../dtos/piaps/listar-piaps-query.dto';
-import type { ListarPiapsResponseDto } from '../dtos/piaps/listar-piaps-response.dto';
+import { ListarPiapsResponseDto } from '../dtos/piaps/listar-piaps-response.dto';
 import { mapearPiaps } from '../mappers/piap.mapper';
 
+@ApiTags('PIAPS')
 @Controller('api/piaps')
 export class PiapsController {
   constructor(
@@ -13,6 +18,13 @@ export class PiapsController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'Listar até 12 PIAPS com escalonamentos e comentários' })
+  @ApiOkResponse({ type: ListarPiapsResponseDto })
+  @ApiBadRequestResponse({ type: ErroResponseDto, example: { erro: 'Filtro de status inválido' } })
+  @ApiInternalServerErrorResponse({
+    type: ErroConsultaResponseDto,
+    example: { erro: 'Erro ao consultar PIAPS', detalhe: 'Falha ao consultar PIAPS' },
+  })
   async listar(@Query() filtros: ListarPiapsQueryDto): Promise<ListarPiapsResponseDto> {
     const inicio = performance.now();
     try {

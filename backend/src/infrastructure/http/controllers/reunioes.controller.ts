@@ -1,3 +1,7 @@
+import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-response.dto';
+import {
+  ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse, ApiNotFoundResponse,
+} from '@nestjs/swagger';
 import { Controller, Get, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
 import { ObterResumoReuniaoUseCase } from '../../../application/use-cases/reunioes/obter-resumo-reuniao.use-case';
 import { ResumoReuniaoParamsDto } from '../dtos/reunioes/resumo-reuniao-params.dto';
@@ -5,10 +9,13 @@ import { ResumoReuniaoResponseDto } from '../dtos/reunioes/resumo-reuniao-respon
 import { ListarReunioesUseCase } from '../../../application/use-cases/reunioes/listar-reunioes.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { ListarReunioesQueryDto } from '../dtos/reunioes/listar-reunioes-query.dto';
+import { niveis } from '../validation/niveis';
+import { ErroFiltroReuniaoResponseDto } from '../dtos/reunioes/erro-filtro-reuniao-response.dto';
 import { ListarReunioesResponseDto } from '../dtos/reunioes/listar-reunioes-response.dto';
 import { mapearListagem } from '../mappers/reuniao.mapper';
 import { mapearResumo } from '../mappers/resumo-reuniao.mapper';
 
+@ApiTags('Reuniões')
 @Controller('api/reunioes')
 export class ReunioesController {
   constructor(
@@ -18,6 +25,14 @@ export class ReunioesController {
   ) {}
 
   @Get(':id/resumo')
+  @ApiOperation({ summary: 'Consultar o resumo da reunião' })
+  @ApiOkResponse({ type: ResumoReuniaoResponseDto })
+  @ApiBadRequestResponse({ type: ErroResponseDto, example: { erro: 'ID de reunião inválido' } })
+  @ApiNotFoundResponse({ type: ErroResponseDto, example: { erro: 'Reunião não encontrada' } })
+  @ApiInternalServerErrorResponse({
+    type: ErroConsultaResponseDto,
+    example: { erro: 'Erro ao montar resumo da reunião', detalhe: 'Falha ao consultar reunião' },
+  })
   async resumo(@Param() parametros: ResumoReuniaoParamsDto): Promise<ResumoReuniaoResponseDto> {
     const inicio = performance.now();
     const dados = await this.obterResumo.executar(parametros.id).catch(() => {
@@ -33,6 +48,16 @@ export class ReunioesController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'Listar até 12 reuniões por ID crescente' })
+  @ApiOkResponse({ type: ListarReunioesResponseDto })
+  @ApiBadRequestResponse({ type: ErroFiltroReuniaoResponseDto, examples: {
+    planta: { summary: 'Planta', value: { erro: 'plantaId inválido', valor_recebido: 'abc' } },
+    nivel: { summary: 'Nível', value: { erro: 'nivel inválido', valores_aceitos: niveis } },
+  } })
+  @ApiInternalServerErrorResponse({
+    type: ErroConsultaResponseDto,
+    example: { erro: 'Erro ao listar reuniões', detalhe: 'Falha ao consultar reuniões' },
+  })
   async listar(@Query() filtros: ListarReunioesQueryDto): Promise<ListarReunioesResponseDto> {
     const inicio = performance.now();
 

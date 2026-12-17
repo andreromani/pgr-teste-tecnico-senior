@@ -46,6 +46,8 @@ Após a carga, execute `docker compose up -d --build --wait`. A API fica dispon�
 
 ## Consultar a API
 
+Abra o [Swagger UI](http://localhost:3000/docs) para consultar os parâmetros e executar as rotas com **Try it out**. A [especificação OpenAPI em JSON](http://localhost:3000/docs-json) também pode ser importada em clientes HTTP.
+
 Todas as rotas usam GET. Os links abaixo apontam para o NestJS com as portas padrão.
 
 | Rota | Parâmetros e comportamento |

@@ -1,6 +1,6 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
-import { niveis } from '../dtos/reunioes/listar-reunioes-query.dto';
+import { niveis } from './niveis';
 import { DashboardParamsDto } from '../dtos/dashboard/dashboard-params.dto';
 
 export function criarExcecaoValidacao(erros: ValidationError[]): BadRequestException {

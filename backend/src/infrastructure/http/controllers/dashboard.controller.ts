@@ -1,11 +1,16 @@
+import { ErroConsultaResponseDto, ErroResponseDto } from '../dtos/erro-consulta-response.dto';
+import {
+  ApiTags, ApiOperation, ApiOkResponse, ApiInternalServerErrorResponse, ApiBadRequestResponse, ApiNotFoundResponse,
+} from '@nestjs/swagger';
 import { Controller, Get, InternalServerErrorException, NotFoundException, Param, Query } from '@nestjs/common';
 import { ObterDashboardUseCase } from '../../../application/use-cases/dashboard/obter-dashboard.use-case';
 import { MetricasSql } from '../../database/metricas-sql';
 import { DashboardParamsDto } from '../dtos/dashboard/dashboard-params.dto';
 import { DashboardQueryDto } from '../dtos/dashboard/dashboard-query.dto';
-import type { DashboardResponseDto } from '../dtos/dashboard/dashboard-response.dto';
+import { DashboardResponseDto } from '../dtos/dashboard/dashboard-response.dto';
 import { mapearDashboard } from '../mappers/dashboard.mapper';
 
+@ApiTags('Dashboard')
 @Controller('api/dashboard')
 export class DashboardController {
   constructor(
@@ -14,6 +19,14 @@ export class DashboardController {
   ) {}
 
   @Get(':plantaId')
+  @ApiOperation({ summary: 'Consultar o histórico de indicadores da planta' })
+  @ApiOkResponse({ type: DashboardResponseDto })
+  @ApiBadRequestResponse({ type: ErroResponseDto, example: { erro: 'ID de planta inválido' } })
+  @ApiNotFoundResponse({ type: ErroResponseDto, example: { erro: 'Planta não encontrada' } })
+  @ApiInternalServerErrorResponse({
+    type: ErroConsultaResponseDto,
+    example: { erro: 'Erro ao carregar dashboard da planta', detalhe: 'Falha ao consultar dashboard' },
+  })
   async obter(
     @Param() parametros: DashboardParamsDto,
     @Query() filtros: DashboardQueryDto,
