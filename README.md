@@ -2,7 +2,38 @@
 
 Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API é **somente de leitura** e implementa as seis rotas GET do [legado em .NET 8](legado/README.md). Permite verificar a disponibilidade do serviço e consultar reuniões, indicadores, PIAPS, escalonamentos e planos de ação já registrados.
 
-O [escopo da API](DECISOES.md#escopo-da-api) segue os contratos da seção 3 dos casos de uso. Operações como registrar presença, lançar overrides e reprocessar períodos históricos ficam fora desta entrega. A primeira carga do banco é uma etapa separada da execução da API.
+[Compatibilidade com o legado](#compatibilidade-com-o-legado) · [Rotas da API](#consultar-a-api) · [Testes](#testes-e-qualidade)
+
+## Executar com Docker
+
+Você só precisa do Docker com Compose v2. Na raiz do projeto, siga **apenas uma** das opções abaixo. Se tiver dúvida, [confira o estado do banco](#verificar-o-banco-e-os-serviços).
+
+### Primeira execução com banco vazio
+
+Execute um comando por vez. A carga pode levar alguns minutos. Aguarde a mensagem **COMMIT** do segundo comando antes de executar o terceiro.
+
+```sh
+docker compose up -d --wait pgr-postgres
+docker compose run --rm carga
+docker compose up -d --build --wait
+```
+
+### Banco já carregado
+
+```sh
+docker compose up -d --build --wait
+```
+
+### Acessar a aplicação
+
+- [Swagger](http://localhost:3000/docs) para explorar e testar as seis rotas.
+- [Listagem de reuniões](http://localhost:3000/api/reunioes) para conferir os dados. Com a base fornecida, espere 12 reuniões e `consultas_sql` igual a 1.
+
+### Índices adicionais (opcional)
+
+A API funciona com o schema original. A comparação de desempenho com o legado usou apenas os índices originais do banco.
+
+O arquivo [indices.sql](sql/indices.sql) propõe oito índices adicionais para otimizar consultas específicas. O Docker Compose não os cria automaticamente. Consulte o [relatório de performance](docs/performance.md) para ver a justificativa de cada índice, os resultados com e sem os índices adicionais e as instruções para aplicá-los.
 
 ## Compatibilidade com o legado
 
@@ -17,26 +48,9 @@ Ao comparar os JSONs, desconsidere `tempo_ms` e `consultas_sql`, que refletem a 
 
 [Enunciado original](docs/desafio-original.md) · [Casos de uso](docs/use-cases.md) · [Decisões técnicas](DECISOES.md) · [Performance](docs/performance.md) · [Postman](docs/CR-Digital.postman_collection.json)
 
-## Executar com Docker
+O [escopo da API](DECISOES.md#escopo-da-api) segue os contratos da seção 3 dos casos de uso. Operações como registrar presença, lançar overrides e reprocessar períodos históricos ficam fora desta entrega.
 
-Use Docker com Compose v2 e execute os comandos na raiz do projeto. O fluxo em contêiner inclui o Node.js e o cliente PostgreSQL. O SDK .NET 8 só é necessário para executar o legado e os testes de contrato.
-
-### Primeira execução com banco vazio
-
-```sh
-docker compose up -d --wait pgr-postgres
-docker compose run --rm carga
-docker compose up -d --build --wait
-```
-
-O segundo comando pode levar alguns minutos. Aguarde a mensagem **COMMIT** antes de iniciar a API. O [script de primeira carga](sql/primeira-carga.sql) importa os 14 CSVs versionados e recusa a execução se o schema `public` já contiver tabelas. Em caso de erro, a transação desfaz a importação. Os índices adicionais são opcionais.
-
-### Banco já carregado
-
-```sh
-docker compose up -d --build --wait
-docker compose ps
-```
+## Verificar o banco e os serviços
 
 A inicialização normal preserva o volume. Se tiver dúvida sobre o estado do banco, inicie apenas o PostgreSQL com `docker compose up -d --wait pgr-postgres` e confira as tabelas antes de continuar.
 
@@ -44,11 +58,13 @@ A inicialização normal preserva o volume. Se tiver dúvida sobre o estado do b
 docker compose exec -T pgr-postgres psql -U pgr_dev -d pgr_teste -c "SELECT tablename FROM pg_tables WHERE schemaname='public';"
 ```
 
+Se a consulta retornar zero tabelas, siga as instruções para banco vazio. O [script de primeira carga](sql/primeira-carga.sql) importa os 14 CSVs versionados e recusa a execução se o schema `public` já contiver tabelas. Em caso de erro, a transação desfaz a importação.
+
 **Atenção** — Os scripts originais `scripts/carga.ps1` e `scripts/carga.sh` regeneram os CSVs e executam `TRUNCATE`. O fluxo acima dispensa esses scripts.
 
-### Verificar a execução
+Use `docker compose ps` para conferir o estado dos serviços. O [health check](http://localhost:3000/health) verifica a conexão com o PostgreSQL mesmo quando as tabelas ainda não existem.
 
-Abra [a listagem de reuniões](http://localhost:3000/api/reunioes). Com a massa fornecida, a resposta contém 12 itens e `consultas_sql` igual a 1. O [health check](http://localhost:3000/health) verifica a conexão com o PostgreSQL mesmo quando as tabelas ainda não existem.
+O fluxo em contêiner inclui o Node.js e o cliente PostgreSQL. O SDK .NET 8 só é necessário para executar o legado e os testes de contrato.
 
 Para pausar e retomar os serviços, use `docker compose stop` e `docker compose start`. As portas externas são configuráveis por `PGR_API_PORT` e `PGR_DB_PORT` (padrões 3000 e 55432). Dentro da rede Docker, a API acessa `pgr-postgres:5432`.
 
