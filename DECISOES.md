@@ -30,6 +30,14 @@ Escolhi NestJS e TypeScript para declarar os tipos de entrada e saída e concent
 
 O QueryBuilder do TypeORM permite parametrizar filtros e selecionar apenas os campos de cada resposta. A solução usa recursos específicos do PostgreSQL, como agregações JSON e funções de janela. Uma mudança de banco exigiria revisar essas consultas.
 
+## Autenticação e autorização
+
+Mantive as rotas acessíveis sem credenciais, como no legado. O desafio não define um provedor de identidade, perfis de usuário ou regras de acesso por planta. Essa escolha permite testar as duas APIs localmente com as mesmas requisições.
+
+Mesmo com acesso somente de leitura, quem alcança a API pode consultar dados de todas as plantas, incluindo presenças e comentários. Para uso em produção, recomendo integrar a autenticação a um provedor de identidade via OpenID Connect e validar os tokens de acesso na API.
+
+A autorização deve limitar as consultas às plantas permitidas para cada usuário. Na listagem sem filtro, por exemplo, a API deve retornar apenas reuniões dessas plantas. Ao consultar um resumo por ID, deve verificar se o usuário tem acesso à planta da reunião antes de retornar os dados.
+
 ## Estratégia por rota
 
 | Consulta | Estratégia |
