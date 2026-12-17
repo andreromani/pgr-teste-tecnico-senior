@@ -74,6 +74,14 @@ No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data
 
 O backend mantém os campos do contrato, inclusive o nome de serviço retornado pelo health check. Cálculos usados apenas em registros internos do legado, como a prioridade auxiliar dos PIAPS e a profundidade da cadeia de escalonamentos, ficaram fora da implementação. A resposta continua expondo o vínculo com o evento imediatamente anterior.
 
+## Logs HTTP
+
+Cada requisição recebe um identificador gerado pela API. O cabeçalho `X-Request-Id` permite localizar o registro correspondente em `message.requestId` nos logs JSON do NestJS. Para acompanhar os registros, execute `docker compose logs -f backend` na raiz do projeto.
+
+O middleware registra método, modelo da rota, status HTTP, duração e número de consultas SQL. A contagem reutiliza o contexto assíncrono de cada requisição. O tempo do log inclui a validação e o envio da resposta, por isso pode diferir do `tempo_ms` retornado pelo controller.
+
+O logger nativo usa `log` para informação, `warn` para respostas 4xx e conexões interrompidas e `error` para respostas 5xx. Em uma interrupção, o registro traz `interrompida: true` e status nulo. Para exceções inesperadas, o filtro registra apenas o tipo do erro junto à requisição. A omissão da mensagem original e da pilha de chamadas limita o diagnóstico, mas evita expor SQL e valores enviados ao banco.
+
 ## Execução em contêiner
 
 O Dockerfile compila TypeScript em uma etapa separada. A imagem final executa o JavaScript com o usuário `node` e as dependências de produção. O Compose aguarda a disponibilidade do PostgreSQL. O health check da API testa a conexão com o banco, sem verificar a presença dos dados.
