@@ -45,9 +45,17 @@ A seleção ocorre no PostgreSQL, mantendo as três consultas do dashboard para 
 
 Na base fornecida, consulte [a planta 7 com 30 registros](http://localhost:3000/api/dashboard/7?dias=30) e localize 25/12/2026. A primeira medição de Delay (ID 19697) aparece somente na nona posição por ID. Ela entra no lugar de uma repetição de OEE (ID 18552). Speed Loss fica ausente porque não há medição correspondente nessa planta e data.
 
-### Semáforos e histórico
+### Semáforo do OEE
 
-O resumo e o dashboard classificam a faixa de alerta do OEE de forma diferente. O resumo pode retornar verde onde o dashboard retorna amarelo. A classificação recebe o contexto da rota para reproduzir essa diferença até que a regra seja revista com a área de negócio. No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data se repete.
+Mantive a classificação do OEE de cada rota. Na base fornecida, os limites de alerta e de excelência são 75% e 85%. O [resumo legado](legado/GerenciadorCrDigital.cs#L691-L707) só verifica a condição de amarelo quando o valor já está abaixo de 75%. Nesse ponto, exige que o valor seja pelo menos 85%. Com esses limites, o amarelo é inalcançável no resumo. O [dashboard legado](legado/MotorIndicadoresLegado.cs#L454-L484) aplica amarelo de 75% inclusive até 85% exclusive.
+
+Para conferir, compare a medição 600 no [resumo da reunião 600](http://localhost:3000/api/reunioes/600/resumo) e no [dashboard da planta 12](http://localhost:3000/api/dashboard/12?dias=20) em 24/12/2026. O valor efetivo de 75,79% aparece em verde no resumo e em amarelo no dashboard, tanto no legado quanto no NestJS.
+
+Aplicar a regra do dashboard ao resumo mudaria de verde para amarelo 4.550 das 16.000 medições de OEE vinculadas a reuniões na base fornecida (28,44%), considerando os overrides válidos. Como essa mudança pode alterar a interpretação de alertas operacionais, recomendo confirmar com a área de negócio se a faixa de alerta deve ser uniforme antes de unificar as regras. Os [testes de domínio](backend/test/unit/domain/indicadores.spec.ts) registram o comportamento atual nos limites de cada faixa.
+
+### Outros comportamentos do legado
+
+No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data se repete.
 
 O backend mantém os campos do contrato, inclusive o nome de serviço retornado pelo health check. Cálculos usados apenas em registros internos do legado, como a prioridade auxiliar dos PIAPS e a profundidade da cadeia de escalonamentos, ficaram fora da implementação. A resposta continua expondo o vínculo com o evento imediatamente anterior.
 

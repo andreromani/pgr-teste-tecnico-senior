@@ -2,10 +2,16 @@
 
 Backend em TypeScript com NestJS 11, TypeORM e PostgreSQL 16. A API implementa as seis rotas de consulta do [legado em .NET 8](legado/README.md). O escopo desta entrega é backend.
 
-**Diferenças em relação ao legado**
+## Compatibilidade com o legado
 
-- O resumo da reunião inclui `indicadores[].meta`, conforme a [seção 3.6 dos casos de uso](docs/use-cases.md#36-resumo-detalhado-de-reunião). O legado consultava a meta apenas para registro interno e não a retornava no JSON dessa rota. A [decisão técnica](DECISOES.md#meta-no-resumo-da-reunião) detalha a seleção do valor.
-- No dashboard, o legado podia omitir um indicador disponível ao limitar a consulta a oito medições. A [seleção de KPIs](DECISOES.md#seleção-de-kpis-no-dashboard) garante espaço para cada um dos quatro indicadores que tiver medição na mesma planta e data. Os valores consolidados do snapshot permanecem independentes do detalhamento.
+Ao comparar os JSONs, desconsidere `tempo_ms` e `consultas_sql`, que refletem a execução de cada aplicação. Há duas diferenças funcionais intencionais.
+
+| Rota | O que muda na resposta |
+| --- | --- |
+| `GET /api/reunioes/:id/resumo` | O campo [`indicadores[].meta`](DECISOES.md#meta-no-resumo-da-reunião) atende à seção 3.6 dos casos de uso. O legado consultava a meta, mas a omitia do JSON. |
+| `GET /api/dashboard/:plantaId` | A [seleção de KPIs](DECISOES.md#seleção-de-kpis-no-dashboard) prioriza uma medição de cada indicador disponível na mesma planta e data. Os IDs em `kpis` podem mudar, mantendo o limite de oito e os valores consolidados. |
+
+**OEE preservado por rota.** Nas duas aplicações, a medição 600 (75,79%) aparece como `VERDE` no resumo e `AMARELO` no dashboard. A [decisão sobre o semáforo](DECISOES.md#semáforo-do-oee) explica por que a unificação depende de validação da área de negócio.
 
 [Enunciado original](docs/desafio-original.md) · [Casos de uso](docs/use-cases.md) · [Decisões técnicas](DECISOES.md) · [Performance](docs/performance.md) · [Postman](docs/CR-Digital.postman_collection.json)
 
