@@ -1,5 +1,40 @@
 # Decisões técnicas
 
+## Linguagem do domínio
+
+Mantive os termos de negócio em português para seguir o vocabulário do legado, do banco e dos casos de uso. Por exemplo, a rota de reuniões chama `ListarReunioesUseCase`, que depende de `ReuniaoRepository` e consulta a tabela `reuniao`. Essa correspondência facilita conferir uma regra entre as duas implementações. Os identificadores seguem a grafia sem acentos usada no código original.
+
+## Organização do backend
+
+Escolhi NestJS e TypeScript para declarar os tipos de entrada e saída e concentrar a configuração de dependências no módulo da aplicação.
+
+- **Domain** concentra as regras de turno, tendência e classificação de indicadores. Essas funções podem ser testadas sem HTTP ou banco.
+- **Application** coordena os casos de uso e define os contratos de leitura. As classes abstratas dos repositórios também servem como identificadores para a injeção de dependências em tempo de execução.
+- **Infrastructure** implementa as consultas e a camada HTTP. Os DTOs de entrada normalizam e validam parâmetros. Os mapeadores montam as respostas, deixando os DTOs de saída responsáveis pela estrutura dos dados.
+- **Test** separa os testes unitários, de integração, de ponta a ponta e de contrato. Os testes de contrato comparam respostas com o legado, tratando o tempo e a contagem de consultas separadamente.
+
+O QueryBuilder do TypeORM permite parametrizar filtros e selecionar apenas os campos de cada resposta. A solução usa recursos específicos do PostgreSQL, como agregações JSON e funções de janela. Uma mudança de banco exigiria revisar essas consultas.
+
+## Estratégia por rota
+
+| Consulta | Estratégia |
+| --- | --- |
+| Reuniões | Selecionar a página e agregar presenças, PIAPS e planos separadamente evita multiplicar as contagens ao combinar coleções. |
+| Resumo | Buscar a reunião antes dos detalhes permite encerrar cedo quando o ID não existe. As coleções independentes são consultadas em paralelo, o que pode ocupar mais conexões do pool. |
+| Dashboard | Consultar medições e metas para o conjunto de períodos. A numeração por período limita as medições a oito por data. |
+| PIAPS | Buscar os autores junto com os PIAPS e consultar escalonamentos e comentários em lote. O limite de cinco comentários vale para cada PIAP. |
+| Escalonamentos | Duas junções externas preservam eventos sem PIAP ou sem referência anterior. Uma delas liga a tabela a ela mesma pelo campo `campo_escalonado_id`. |
+
+## Compatibilidade com o legado
+
+O resumo e o dashboard classificam a faixa de alerta do OEE de forma diferente. O resumo pode retornar verde onde o dashboard retorna amarelo. A classificação recebe o contexto da rota para reproduzir essa diferença até que a regra seja revista com a área de negócio. No dashboard, `dias` limita a quantidade de registros, inclusive quando uma data se repete.
+
+O backend mantém os campos do contrato, inclusive o nome de serviço retornado pelo health check. Cálculos usados apenas em registros internos do legado, como a prioridade auxiliar dos PIAPS e a profundidade da cadeia de escalonamentos, ficaram fora da implementação. A resposta continua expondo o vínculo com o evento imediatamente anterior.
+
+## Execução em contêiner
+
+O Dockerfile compila TypeScript em uma etapa separada. A imagem final executa o JavaScript com o usuário `node` e as dependências de produção. O Compose aguarda a disponibilidade do PostgreSQL. A carga dos dados é explícita porque os scripts originais limpam as tabelas existentes. O health check da API testa a conexão com o banco, sem verificar a presença dos dados.
+
 ## Banco de dados e índices opcionais
 
 A API funciona com o schema e os dados originais do desafio. A redução das consultas por requisição veio da substituição de buscas em laços por junções, agregações e consultas em lote. O TypeORM opera com sincronização de schema e execução automática de migrations desativadas.
