@@ -19,6 +19,8 @@ import { ReuniaoOrm } from '../entities/reuniao.orm';
 import { ReuniaoPilarOrm } from '../entities/reuniao-pilar.orm';
 import { ReuniaoUsuarioOrm } from '../entities/reuniao-usuario.orm';
 
+const MAX_BIGINT_POSTGRES = 9_223_372_036_854_775_807n;
+
 type LinhaCabecalho = Omit<CabecalhoReuniao, 'planta'> & {
   planta_nome: string | null;
   planta_codigo: string | null;
@@ -31,6 +33,8 @@ export class TypeOrmResumoReuniaoRepository extends ResumoReuniaoRepository {
   }
 
   async obter(id: string): Promise<DadosReuniao | null> {
+    if (BigInt(id) > MAX_BIGINT_POSTGRES) return null;
+
     const reuniao = await this.cabecalho(id);
     if (!reuniao) return null;
 

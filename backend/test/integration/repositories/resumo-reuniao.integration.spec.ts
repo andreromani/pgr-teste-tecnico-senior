@@ -12,6 +12,18 @@ describe('Resumo de reunião no PostgreSQL', () => {
   });
   afterAll(async () => { await banco?.destroy(); });
 
+  it('consulta o maior BIGINT e descarta IDs maiores antes de acessar o banco', async () => {
+    const consulta = jest.spyOn(banco, 'createQueryBuilder');
+    try {
+      expect(await repositorio.obter('9223372036854775808')).toBeNull();
+      expect(consulta).not.toHaveBeenCalled();
+      expect(await repositorio.obter('9223372036854775807')).toBeNull();
+      expect(consulta).toHaveBeenCalledTimes(1);
+    } finally {
+      consulta.mockRestore();
+    }
+  });
+
   it('separa comentários por entidade mesmo quando os IDs coincidem', async () => {
     const dados = await repositorio.obter('1');
     expect(dados?.comentarios).toEqual([expect.objectContaining({ autor: 'Bruno', texto: 'Da reunião' })]);

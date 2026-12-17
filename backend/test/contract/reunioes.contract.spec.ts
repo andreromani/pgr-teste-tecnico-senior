@@ -47,6 +47,7 @@ describe('Compatibilidade com o legado', () => {
   it.each([
     ['1', 200], ['2', 200], ['4', 200], ['10', 200], ['20000', 200],
     ['0002', 200], ['abc', 400], ['-1', 400], ['999999', 404],
+    ['9223372036854775807', 404], ['9223372036854775808', 404],
   ] as const)('GET /api/reunioes/%s/resumo', async (id, status) => {
     await comparar(`/api/reunioes/${id}/resumo`, status, 7);
   });
