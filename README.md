@@ -66,9 +66,7 @@ Use `docker compose ps` para conferir o estado dos serviços. O [health check](h
 
 O fluxo em contêiner inclui o Node.js e o cliente PostgreSQL. O SDK .NET 8 só é necessário para executar o legado e os testes de contrato.
 
-Para pausar e retomar os serviços, use `docker compose stop` e `docker compose start`.
-
-O Compose publica as portas da API e do PostgreSQL apenas em `127.0.0.1` para acesso local. As variáveis `PGR_API_PORT` e `PGR_DB_PORT` permitem alterar as portas padrão 3000 e 55432, respectivamente. Dentro da rede Docker, a API acessa `pgr-postgres:5432`.
+Para pausar e retomar os serviços, use `docker compose stop` e `docker compose start`. As portas externas são configuráveis por `PGR_API_PORT` e `PGR_DB_PORT` (padrões 3000 e 55432). Dentro da rede Docker, a API acessa `pgr-postgres:5432`.
 
 ## Consultar a API
 
